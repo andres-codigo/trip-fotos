@@ -397,8 +397,6 @@ export const updateTraveller = createAsyncThunk(
 			const changes = {
 				firstName: data.firstName,
 				lastInitial: lastInitialOf(data.lastName),
-				// A record saved before the surname moved still holds it here
-				lastName: null,
 				title: data.title,
 				tripDescription: data.tripDescription,
 				tripStart: data.tripStart,

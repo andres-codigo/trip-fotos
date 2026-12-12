@@ -316,6 +316,10 @@ describe('Traveller database rules', () => {
 		save(traveller({ daysInCity: 5 }))
 			.its('status')
 			.should('be.oneOf', [401, 403])
+		// Only the owner-only node holds the surname
+		save(traveller({ lastName: 'Test' }))
+			.its('status')
+			.should('be.oneOf', [401, 403])
 	})
 
 	it('accepts names, a title and a description up to their limits and refuses longer ones', () => {

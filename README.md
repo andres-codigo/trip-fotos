@@ -192,9 +192,6 @@ npm run public-trips:backfill [-- --write]
 # Move messages into conversation threads (see Setup > Message threads)
 npm run messages:migrate [-- --write]
 
-# Move surnames to the owner-only node, then remove them from the records (see Setup > Surnames)
-npm run surnames:move [-- --remove] [-- --write]
-
 # Mark accounts made before email verification as verified (see Setup > Verified email)
 npm run accounts:mark-verified [-- --write]
 
@@ -304,20 +301,6 @@ npm run messages:migrate -- --write
 ```
 
 Rerunning it is safe: a traveller whose conversation entry already holds a newer message keeps it.
-
-<a id="surnames"></a>
-
-#### Surnames
-
-Each surname lives in `/travellerPrivate/{uid}`, which only its owner can read, and the `/travellers` record keeps its initial (`lastInitial`), so a signed-in account sees other travellers as "Amara O.". Older records hold the surname itself. Deploy the rules first, then copy each surname and add its initial, leaving the record as it is, as the live app still reads it there; deploy the app; then remove the surnames from the records. Each step only counts until you add `--write`, and the removal skips any record without its copy:
-
-```bash
-npm run surnames:move
-npm run surnames:move -- --write
-# After the app is deployed
-npm run surnames:move -- --remove
-npm run surnames:move -- --remove --write
-```
 
 <a id="verified-email"></a>
 

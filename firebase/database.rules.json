@@ -8,9 +8,6 @@
 				"firstName": {
 					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
 				},
-				"lastName": {
-					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
-				},
 				"lastInitial": {
 					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2"
 				},
