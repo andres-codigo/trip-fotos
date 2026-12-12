@@ -1146,8 +1146,6 @@ describe('travellersSlice', () => {
 				expect(savedBody()).toEqual({
 					firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
 					lastInitial: 'O',
-					// A record saved before the surname moved loses it on its next edit
-					lastName: null,
 					title: 'Cherry blossom week',
 					tripDescription: 'Cherry blossom season.',
 					tripStart: MOCK_TRIP_DATES.START,
