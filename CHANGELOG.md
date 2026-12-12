@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.22](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.21...v0.34.22) (2026-12-12)
+
+
+### Bug Fixes
+
+* open an unread thread at the New divider on a phone ([#987](https://github.com/andres-codigo/trip-fotos-react/issues/987)) ([00c4e5b](https://github.com/andres-codigo/trip-fotos-react/commit/00c4e5b4e84dfcb63af6b11c6537324f5b08cbb0))
+
 ## [0.34.21](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.20...v0.34.21) (2026-12-12)
 
 
