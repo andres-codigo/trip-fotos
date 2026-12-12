@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.21](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.20...v0.34.21) (2026-12-12)
+
+
+### Bug Fixes
+
+* show other travellers as first name and surname initial when signed in ([#981](https://github.com/andres-codigo/trip-fotos-react/issues/981)) ([2e16976](https://github.com/andres-codigo/trip-fotos-react/commit/2e169766bb4a91ff686f86a0b54c2b2b2c5f2c94))
+
 ## [0.34.20](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.19...v0.34.20) (2026-12-12)
 
 
