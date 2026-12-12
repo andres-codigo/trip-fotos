@@ -103,7 +103,7 @@ const stubDatabase = ({ list = LIST, legacy = LEGACY, listFails } = {}) => {
 		if (path.endsWith(`/${DATABASE_PATHS.TRAVELLER(OTHER)}`))
 			return okResponse({
 				firstName: 'Tomás',
-				lastName: 'Silva',
+				lastInitial: 'S',
 				cities: [{ city: 'Lisbon', country: 'Portugal' }],
 			})
 		return okResponse(null)
@@ -166,7 +166,7 @@ const serveOnlyOtherTraveller = () =>
 	fetch.mockImplementation(async (url) => {
 		const path = pathOf(url)
 		if (path.endsWith(`/${DATABASE_PATHS.TRAVELLER(OTHER)}.json`))
-			return okResponse({ firstName: 'Tomás', lastName: 'Silva' })
+			return okResponse({ firstName: 'Tomás', lastInitial: 'S' })
 		return okResponse(null)
 	})
 
@@ -187,7 +187,7 @@ describe('Messages page', () => {
 				.getAllByTestId(CONVERSATION_ROW.NAME)
 				.map((name) => name.textContent)
 			expect(names).toEqual([
-				`Tomás Silva${MESSAGES_CONFIG.NEW_ROW_HIDDEN}`,
+				`Tomás S.${MESSAGES_CONFIG.NEW_ROW_HIDDEN}`,
 				MESSAGES_CONFIG.FORMER_TRAVELLER,
 				MOCK_LEGACY_SENDER_EMAIL,
 			])
@@ -248,7 +248,7 @@ describe('Messages page', () => {
 				screen.getByTestId(MESSAGE_THREAD.NEW_DIVIDER),
 			).toBeInTheDocument()
 			expect(screen.getByTestId(THREAD_HEADER.NAME)).toHaveTextContent(
-				'Tomás Silva',
+				'Tomás S.',
 			)
 			expect(
 				screen.getByTestId(THREAD_HEADER.SUBTITLE),
@@ -296,7 +296,9 @@ describe('Messages page', () => {
 
 			expect(
 				await screen.findByTestId(MESSAGE_THREAD.HELLO),
-			).toHaveTextContent(MESSAGES_CONFIG.SAY_HELLO('Tomás Silva'))
+			).toHaveTextContent(
+				'This is the start of your conversation with Tomás S. Say hello.',
+			)
 			// The thread is listed while it is open, and counted with the rest
 			expect(screen.getByTestId(MESSAGES_PAGE.SUMMARY)).toHaveTextContent(
 				MESSAGES_CONFIG.SUMMARY(0, 1),

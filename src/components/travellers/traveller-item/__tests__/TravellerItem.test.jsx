@@ -42,7 +42,7 @@ import { GLOBAL, PATHS } from '@/constants/ui'
 const baseProps = {
 	id: 'abc',
 	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
-	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	lastInitial: 'L',
 	title: MOCK_TRIP_TEXT.TITLE,
 	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
 	tripStart: MOCK_SHORT_TRIP_DATES.START,
@@ -90,7 +90,7 @@ describe('<TravellerItem />', () => {
 				}),
 			).toHaveAttribute('data-cy', TRAVELLER_ITEM.TITLE)
 			expect(screen.getByTestId(TRAVELLER_ITEM.NAME)).toHaveTextContent(
-				MOCK_PEOPLE.ADA.FULL_NAME,
+				MOCK_PEOPLE.ADA.PUBLIC_NAME,
 			)
 			expect(screen.getByTestId(TRAVELLER_ITEM.TRIP)).toHaveTextContent(
 				'5–11 Mar 2024',
@@ -245,7 +245,7 @@ describe('<TravellerItem />', () => {
 			fireEvent.click(
 				screen.getAllByRole('button', {
 					name: new RegExp(
-						GLOBAL.IMAGE_VIEW_LABEL(MOCK_PEOPLE.ADA.FULL_NAME),
+						GLOBAL.IMAGE_VIEW_LABEL(MOCK_PEOPLE.ADA.PUBLIC_NAME),
 					),
 				})[1],
 			)
@@ -266,7 +266,7 @@ describe('<TravellerItem />', () => {
 			fireEvent.click(
 				screen.getAllByRole('button', {
 					name: new RegExp(
-						GLOBAL.IMAGE_VIEW_LABEL(MOCK_PEOPLE.ADA.FULL_NAME),
+						GLOBAL.IMAGE_VIEW_LABEL(MOCK_PEOPLE.ADA.PUBLIC_NAME),
 					),
 				})[1],
 			)

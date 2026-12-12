@@ -21,6 +21,7 @@ import { conversationId } from '@/utils/conversationId'
 import { toPhotoCityNames } from '@/utils/tripPhotos'
 import { formatProfileLine } from '@/utils/travellerProfile'
 import { getTripTags } from '@/utils/tripTags'
+import { publicName } from '@/utils/publicTrip'
 
 import { selectUserId } from '@/store/slices/authenticationSlice'
 import {
@@ -90,9 +91,7 @@ const TravellerDetail = () => {
 	const traveller =
 		selectedTraveller?.id === id && !hasError ? selectedTraveller : null
 	const showProfile = !isLoading && traveller
-	const fullName = showProfile
-		? `${traveller.firstName} ${traveller.lastName}`
-		: null
+	const name = showProfile ? publicName(traveller) : null
 	const pageTitle = showProfile
 		? traveller.title
 		: TRAVELLER_DETAIL_CONFIG.FALLBACK_TITLE
@@ -206,7 +205,7 @@ const TravellerDetail = () => {
 								</div>
 							)}
 							<TravellerCardHead
-								name={fullName}
+								name={name}
 								title={traveller.title}
 								titleAs="h1"
 								isOwn={isOwnRecord}
@@ -339,7 +338,7 @@ const TravellerDetail = () => {
 									data-cy={TRAVELLER_DETAIL.IMAGES_LIST}>
 									<ImageGallery
 										title={traveller.title}
-										name={fullName}
+										name={name}
 										urls={files}
 										dimensions={traveller?.fileDimensions}
 										thumbnails={traveller?.fileThumbnails}

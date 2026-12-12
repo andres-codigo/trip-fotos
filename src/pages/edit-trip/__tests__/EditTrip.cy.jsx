@@ -14,12 +14,13 @@ import {
 	MOCK_SHORT_TRIP_DATES,
 	MOCK_TRIP_TEXT,
 } from '@/constants/test'
+import { DATABASE_PATHS } from '@/constants/api'
 import { VIEWPORTS } from '@/constants/config'
 import { GLOBAL, PATHS } from '@/constants/ui'
 
 const traveller = {
 	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
-	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	lastInitial: 'L',
 	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
 	tripStart: MOCK_SHORT_TRIP_DATES.START,
 	tripEnd: MOCK_SHORT_TRIP_DATES.END,
@@ -60,6 +61,11 @@ describe('<EditTrip />', () => {
 
 	beforeEach(() => {
 		cy.intercept('GET', '**/travellers/me.json', { body: traveller })
+		cy.intercept(
+			'GET',
+			`**/${DATABASE_PATHS.TRAVELLER_LAST_NAME('me')}.json*`,
+			{ body: JSON.stringify(MOCK_PEOPLE.ADA.LAST_NAME) },
+		)
 	})
 
 	describe('Layout either side of 1024px', () => {

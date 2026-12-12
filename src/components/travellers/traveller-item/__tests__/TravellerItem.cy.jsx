@@ -19,7 +19,7 @@ import { VIEWPORTS } from '@/constants/config'
 const traveller = {
 	id: 'abc',
 	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
-	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	lastInitial: 'L',
 	title: MOCK_TRIP_TEXT.TITLE,
 	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
 	tripStart: MOCK_SHORT_TRIP_DATES.START,

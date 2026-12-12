@@ -453,7 +453,7 @@ const OTHER_CID = conversationId(ME, OTHER)
 const UNKNOWN_ID = 'capture-unknown-traveller'
 const UNKNOWN_CID = conversationId(ME, UNKNOWN_ID)
 const threadPath = (cid) => `${PATHS.MESSAGES}/${cid}`
-const OTHER_NAME = MOCK_OTHER_USER.FULL_NAME
+const OTHER_NAME = MOCK_OTHER_USER.PUBLIC_NAME
 // Messages is a list beside the open thread from 1024px; below it, the list and the thread are separate screens
 const isSplit = (width) => width >= GLOBAL.BREAKPOINT.TABLET
 
@@ -937,9 +937,12 @@ describe(`UI check capture (${LABEL})`, () => {
 						url: emulatorDatabase(''),
 						headers: OWNER,
 						body: {
+							[DATABASE_PATHS.TRAVELLER_PRIVATE(localId)]: {
+								lastName: MOCK_PEOPLE.AMARA.LAST_NAME,
+							},
 							[DATABASE_PATHS.TRAVELLER(localId)]: {
 								firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
-								lastName: MOCK_PEOPLE.AMARA.LAST_NAME,
+								lastInitial: MOCK_PEOPLE.AMARA.LAST_NAME[0],
 								title: 'Tiles and trams in Lisbon',
 								tripDescription:
 									'Three days of tiles and trams.',
@@ -1890,7 +1893,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				headers: { Authorization: EMULATOR_OWNER_AUTH },
 				body: {
 					firstName: 'Broken',
-					lastName: 'Image',
+					lastInitial: 'I',
 					title: 'New Year in Oslo',
 					tripDescription:
 						'A traveller whose photo URL is unreachable.',
@@ -1961,7 +1964,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					headers: { Authorization: EMULATOR_OWNER_AUTH },
 					body: {
 						firstName: `Many${index}`,
-						lastName: 'Cities',
+						lastInitial: 'C',
 						title: 'Two days away',
 						tripDescription: 'Seeded for the city filter.',
 						daysInCity: 2,
@@ -2125,7 +2128,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				headers: { Authorization: EMULATOR_OWNER_AUTH },
 				body: {
 					firstName: 'Photo',
-					lastName: 'States',
+					lastInitial: 'S',
 					title: 'A day in Lisbon',
 					tripDescription:
 						'Thumbnails, a legacy photo, a failing thumbnail and a slow photo.',
@@ -2193,7 +2196,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					})
 				})
 
-			const listItem = `${TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM}:has([data-cy]:contains("Photo States"))`
+			const listItem = `${TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM}:has([data-cy]:contains("Photo S."))`
 			const thumbnailList = (thumbnailSize) => {
 				const pick = (photo) =>
 					photo.thumbnails.find(
@@ -2455,8 +2458,8 @@ describe(`UI check capture (${LABEL})`, () => {
 							`ui-check-paged-${String(index).padStart(2, '0')}`,
 							{
 								...records[index % records.length],
-								firstName: 'Paged',
-								lastName: `Traveller ${index + 1}`,
+								firstName: `Paged ${index + 1}`,
+								lastInitial: 'T',
 							},
 						]),
 					)
@@ -4016,8 +4019,9 @@ describe(`UI check capture (${LABEL})`, () => {
 				),
 				headers: OWNER,
 				body: {
-					firstName: 'María Fernanda',
-					lastName: 'Castellanos-Whitfield de la Torre',
+					// Other travellers' surnames show only as an initial, so the long name is a first name near its limit
+					firstName: 'María Fernanda Castellanos-Whitfield de la',
+					lastInitial: 'T',
 					title: 'Slow trains and long lunches across the whole of Patagonia',
 				},
 			})
@@ -4025,7 +4029,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				visit(ownTripPath)
 				cy.get(TRAVELLER_DETAIL_SELECTORS.NAME).should(
 					'contain.text',
-					'Castellanos-Whitfield',
+					'Castellanos-Whitfield de la T.',
 				)
 				assertSettled()
 				freezeAnimation()
@@ -4264,7 +4268,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					headers: { Authorization: EMULATOR_OWNER_AUTH },
 					body: {
 						firstName: `Few${index}`,
-						lastName: 'Cities',
+						lastInitial: 'C',
 						title: 'Two days away',
 						tripDescription: 'Seeded for the short city filter.',
 						daysInCity: 2,

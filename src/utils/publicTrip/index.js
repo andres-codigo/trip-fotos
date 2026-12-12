@@ -18,10 +18,17 @@ const toExcerpt = (description) => {
 	return excerpt || null
 }
 
+// Spread, so a last name starting with an emoji or accent pair keeps the whole character
+export const lastInitialOf = (lastName) => {
+	const [initial] = [...(lastName?.trim() ?? '')]
+	return initial?.toLocaleUpperCase('en-GB') ?? null
+}
+
 // The fields anyone may read; everything else on a trip needs sign-in
 export const toPublicTrip = ({
 	firstName,
 	lastName,
+	lastInitial,
 	title,
 	tripDescription,
 	cities,
@@ -42,12 +49,11 @@ export const toPublicTrip = ({
 			thumbnails: atIndex(fileThumbnails, index),
 			alt: atIndex(fileAlts, index),
 		}))
-	// Spread, so a last name starting with an emoji or accent pair keeps the whole character
-	const [lastInitial = null] = [...(lastName?.trim() ?? '')]
 
 	return {
 		firstName: firstName?.trim() ?? null,
-		lastInitial: lastInitial?.toLocaleUpperCase('en-GB') ?? null,
+		// A record saved before the surname moved still holds the full name
+		lastInitial: lastInitialOf(lastName) ?? lastInitial ?? null,
 		title: title?.trim() || null,
 		tripExcerpt: toExcerpt(tripDescription),
 		cities: cities ?? null,

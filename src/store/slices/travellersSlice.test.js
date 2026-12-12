@@ -329,7 +329,7 @@ describe('travellersSlice', () => {
 				])
 			})
 
-			it('should unshift logged-in traveller and dispatch setTravellerName', async () => {
+			it('puts the logged-in traveller first, leaving the nav name to the session', async () => {
 				const userId = 'user1'
 				const loggedInTraveller = MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE
 				const otherTraveller = MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO
@@ -340,6 +340,8 @@ describe('travellersSlice', () => {
 				fetch.mockResolvedValueOnce(okJson(responseData))
 
 				selectUserId.mockReturnValueOnce(userId)
+
+				store.dispatch(setTravellerName(MOCK_USER.FULL_NAME))
 
 				const result = await store.dispatch(updateTravellers())
 				expect(result.payload[0]).toEqual(loggedInTraveller)
@@ -419,7 +421,7 @@ describe('travellersSlice', () => {
 	describe('registerTraveller', () => {
 		const mockRegistrationData = {
 			firstName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName,
-			lastName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.lastName,
+			lastName: MOCK_USER.LAST_NAME,
 			title: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.title,
 			tripDescription:
 				MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripDescription,
@@ -451,7 +453,7 @@ describe('travellersSlice', () => {
 				expect(result.payload).toMatchObject({
 					id: MOCK_USER.USER_ID,
 					firstName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName,
-					lastName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.lastName,
+					lastName: MOCK_USER.LAST_NAME,
 					title: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.title,
 					tripDescription:
 						MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripDescription,
@@ -471,6 +473,14 @@ describe('travellersSlice', () => {
 					tripEnd: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripEnd,
 				})
 				expect(savedBody).not.toHaveProperty('daysInCity')
+				// Only the owner may read the surname, so the record keeps its initial
+				expect(savedBody).not.toHaveProperty('lastName')
+				expect(savedBody.lastInitial).toBe(MOCK_USER.LAST_NAME[0])
+				expect(
+					savedUpdate()[`travellerPrivate/${MOCK_USER.USER_ID}`],
+				).toEqual({
+					lastName: MOCK_USER.LAST_NAME,
+				})
 				// The public summary goes in the same update, with only an excerpt of the description
 				const summary =
 					savedUpdate()[`publicTrips/${MOCK_USER.USER_ID}`]
@@ -495,7 +505,7 @@ describe('travellersSlice', () => {
 				const state = store.getState().travellers
 				expect(state.isTraveller).toBe(true)
 				expect(state.travellerName).toBe(
-					`${MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName} ${MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.lastName}`,
+					`${MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName} ${MOCK_USER.LAST_NAME}`,
 				)
 				expect(state.travellers).toContainEqual(
 					expect.objectContaining({
@@ -700,7 +710,7 @@ describe('travellersSlice', () => {
 			})
 
 			it('should set the Auth display name and the store name to the registered name', async () => {
-				const fullName = `${MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName} ${MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.lastName}`
+				const fullName = `${MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName} ${MOCK_USER.LAST_NAME}`
 				fetch.mockResolvedValueOnce(okJson({ name: MOCK_USER.USER_ID }))
 
 				await store.dispatch(registerTraveller(mockRegistrationData))
@@ -725,7 +735,7 @@ describe('travellersSlice', () => {
 				const state = store.getState().travellers
 				expect(state.isTraveller).toBe(true)
 				expect(state.travellerName).toBe(
-					`${MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName} ${MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.lastName}`,
+					`${MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName} ${MOCK_USER.LAST_NAME}`,
 				)
 			})
 		})
@@ -1135,7 +1145,9 @@ describe('travellersSlice', () => {
 				)
 				expect(savedBody()).toEqual({
 					firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
-					lastName: MOCK_PEOPLE.AMARA.LAST_NAME,
+					lastInitial: 'O',
+					// A record saved before the surname moved loses it on its next edit
+					lastName: null,
 					title: 'Cherry blossom week',
 					tripDescription: 'Cherry blossom season.',
 					tripStart: MOCK_TRIP_DATES.START,
@@ -1156,6 +1168,14 @@ describe('travellersSlice', () => {
 				})
 				// registered is not part of an edit, so the stored date stays as it was
 				expect(savedBody()).not.toHaveProperty('registered')
+				expect(
+					savedUpdate()[
+						`travellerPrivate/${MOCK_USER.USER_ID}/lastName`
+					],
+				).toBe(MOCK_PEOPLE.AMARA.LAST_NAME)
+				expect(result.payload.lastName).toBe(
+					MOCK_PEOPLE.AMARA.LAST_NAME,
+				)
 				expect(
 					savedUpdate()[`publicTrips/${MOCK_USER.USER_ID}`],
 				).toEqual({
@@ -1353,6 +1373,43 @@ describe('travellersSlice', () => {
 					id: mockId,
 				})
 				expect(state.status).toBe(REQUEST_STATUS.SUCCEEDED)
+				// Only the owner may read the surname, so nobody else's is asked for
+				expect(fetch).toHaveBeenCalledTimes(1)
+			})
+
+			it('still loads your own record when the surname cannot be read', async () => {
+				fetch
+					.mockResolvedValueOnce(okJson(mockTravellerData))
+					.mockResolvedValueOnce(failing(401))
+
+				const result = await store.dispatch(
+					loadTraveller(MOCK_USER.USER_ID),
+				)
+
+				expect(result.meta.requestStatus).toBe('fulfilled')
+				expect(result.payload).toMatchObject({
+					id: MOCK_USER.USER_ID,
+					lastName: null,
+				})
+			})
+
+			it('adds the owner-only surname to your own record, for Edit', async () => {
+				fetch
+					.mockResolvedValueOnce(okJson(mockTravellerData))
+					.mockResolvedValueOnce(okJson(MOCK_USER.LAST_NAME))
+
+				const result = await store.dispatch(
+					loadTraveller(MOCK_USER.USER_ID),
+				)
+
+				expect(fetch.mock.calls[1][0]).toContain(
+					`/travellerPrivate/${MOCK_USER.USER_ID}/lastName.json`,
+				)
+				expect(result.payload).toEqual({
+					...mockTravellerData,
+					lastName: MOCK_USER.LAST_NAME,
+					id: MOCK_USER.USER_ID,
+				})
 			})
 		})
 
@@ -1602,6 +1659,7 @@ describe('travellersSlice', () => {
 				)
 				expect(savedUpdate(0)).toEqual({
 					[`travellers/${travellerId}`]: null,
+					[`travellerPrivate/${travellerId}`]: null,
 					[`publicTrips/${travellerId}`]: null,
 				})
 				expect(getFirebaseStorage).toHaveBeenCalled()
@@ -1777,6 +1835,7 @@ describe('travellersSlice', () => {
 			expect(result.meta.requestStatus).toBe('fulfilled')
 			expect(savedUpdate(0)).toEqual({
 				[`travellers/${MOCK_USER.USER_ID}`]: null,
+				[`travellerPrivate/${MOCK_USER.USER_ID}`]: null,
 				[`publicTrips/${MOCK_USER.USER_ID}`]: null,
 			})
 			expect(ref).toHaveBeenCalledWith(
@@ -1856,6 +1915,12 @@ describe('travellersSlice', () => {
 				expect(global.fetch).toHaveBeenCalledWith(
 					expect.stringContaining(
 						`/travellers/${MOCK_USER.USER_ID}/firstName.json`,
+					),
+					expect.any(Object),
+				)
+				expect(global.fetch).toHaveBeenCalledWith(
+					expect.stringContaining(
+						`/travellerPrivate/${MOCK_USER.USER_ID}/lastName.json`,
 					),
 					expect.any(Object),
 				)

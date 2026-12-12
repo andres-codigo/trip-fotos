@@ -157,11 +157,18 @@ describe('Register Page', () => {
 						DATABASE_PATHS.PUBLIC_TRIP(TEST_USERS.STANDARD.ID)
 					].photos.map(({ alt }) => alt),
 				).to.deep.equal([COVER_ALT, PHOTO_ALT])
+				// Only the owner may read the surname, so the record keeps its initial
+				expect(
+					update[
+						DATABASE_PATHS.TRAVELLER_PRIVATE(TEST_USERS.STANDARD.ID)
+					],
+				).to.deep.equal({ lastName })
 				return update[DATABASE_PATHS.TRAVELLER(TEST_USERS.STANDARD.ID)]
 			})
 			.then((body) => {
 				expect(body.fileAlts).to.deep.equal([COVER_ALT, PHOTO_ALT])
 				expect(body.fileDimensions).to.have.length(body.files.length)
+				expect(body).not.to.have.property('lastName')
 				expect(body.fileDimensions[0].width).to.be.greaterThan(0)
 				expect(body.fileDimensions[0].height).to.be.greaterThan(0)
 				expect(body.fileThumbnails).to.have.length(body.files.length)
@@ -191,7 +198,7 @@ describe('Register Page', () => {
 			.and('contain', TRAVELLER_REGISTRATION_SUCCESS_MESSAGE)
 		cy.assertTravellerPersisted(TEST_USERS.STANDARD.ID, {
 			firstName,
-			lastName,
+			lastInitial: lastName[0],
 			title,
 			tripStart,
 			tripEnd,
@@ -216,7 +223,7 @@ describe('Traveller database rules', () => {
 		)
 	const traveller = (fields) => ({
 		firstName: 'Rules',
-		lastName: 'Test',
+		lastInitial: 'T',
 		title: 'Rules test',
 		tripDescription: 'Checking the trip date rules.',
 		cities: [MOCK_LEGACY_CITIES.TOKYO.id],
@@ -320,7 +327,6 @@ describe('Traveller database rules', () => {
 		save(
 			traveller({
 				firstName: 'a'.repeat(NAME_MAX_LENGTH),
-				lastName: 'a'.repeat(NAME_MAX_LENGTH),
 				title: 'a'.repeat(TITLE_MAX_LENGTH),
 				tripDescription: 'a'.repeat(TRIP_DESCRIPTION_MAX_LENGTH),
 			}),
@@ -333,14 +339,44 @@ describe('Traveller database rules', () => {
 		save(traveller({ firstName: 'a'.repeat(NAME_MAX_LENGTH + 1) }))
 			.its('status')
 			.should('be.oneOf', [401, 403])
-		save(traveller({ lastName: 'a'.repeat(NAME_MAX_LENGTH + 1) }))
-			.its('status')
-			.should('be.oneOf', [401, 403])
 		save(
 			traveller({
 				tripDescription: 'a'.repeat(TRIP_DESCRIPTION_MAX_LENGTH + 1),
 			}),
 		)
+			.its('status')
+			.should('be.oneOf', [401, 403])
+	})
+
+	it('keeps the surname in an owner-only node, up to the name limit', () => {
+		const savePrivate = (uid, body) =>
+			cy.window().then((win) =>
+				cy.request({
+					method: API_DATABASE.PUT,
+					url: `${Cypress.expose('VITE_DATABASE_URL')}/${DATABASE_PATHS.TRAVELLER_PRIVATE(uid)}.json`,
+					qs: {
+						ns: Cypress.expose('VITE_DATABASE_NAMESPACE'),
+						auth: sdkSessionOf(win).token,
+					},
+					body,
+					failOnStatusCode: false,
+				}),
+			)
+		const { NAME_MAX_LENGTH } = TRIP_LIMITS
+
+		cy.window().then((win) => {
+			const { userId } = sdkSessionOf(win)
+			savePrivate(userId, { lastName: 'a'.repeat(NAME_MAX_LENGTH) })
+				.its('status')
+				.should('eq', 200)
+			savePrivate(userId, { lastName: 'a'.repeat(NAME_MAX_LENGTH + 1) })
+				.its('status')
+				.should('be.oneOf', [401, 403])
+			savePrivate(userId, { lastName: 'Test', email: 'x@example.com' })
+				.its('status')
+				.should('be.oneOf', [401, 403])
+		})
+		savePrivate(TEST_USERS.TRAVELLER.ID, { lastName: 'Test' })
 			.its('status')
 			.should('be.oneOf', [401, 403])
 	})

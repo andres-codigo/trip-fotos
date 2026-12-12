@@ -34,7 +34,7 @@ import { databaseRequest } from '@/store/databaseRequest'
 
 import { handleApiError } from '@/utils/errorHandler'
 import { measureImage } from '@/utils/measureImage'
-import { byNewestTrip, toPublicTrip } from '@/utils/publicTrip'
+import { byNewestTrip, lastInitialOf, toPublicTrip } from '@/utils/publicTrip'
 import { thumbnailUrlsOf } from '@/utils/tripPhotos'
 import { toStoredProfile } from '@/utils/travellerProfile'
 import { toStoredTripTags } from '@/utils/tripTags'
@@ -308,7 +308,7 @@ export const registerTraveller = createAsyncThunk(
 
 			const travellerData = {
 				firstName: data.firstName,
-				lastName: data.lastName,
+				lastInitial: lastInitialOf(data.lastName),
 				title: data.title,
 				tripDescription: data.tripDescription,
 				tripStart: data.tripStart,
@@ -329,6 +329,9 @@ export const registerTraveller = createAsyncThunk(
 			try {
 				await saveTrip({
 					[DATABASE_PATHS.TRAVELLER(userId)]: travellerData,
+					[DATABASE_PATHS.TRAVELLER_PRIVATE(userId)]: {
+						lastName: data.lastName,
+					},
 					[DATABASE_PATHS.PUBLIC_TRIP(userId)]:
 						toPublicTrip(travellerData),
 				})
@@ -344,6 +347,7 @@ export const registerTraveller = createAsyncThunk(
 
 			return {
 				...travellerData,
+				lastName: data.lastName,
 				id: userId,
 			}
 		} catch (error) {
@@ -392,7 +396,9 @@ export const updateTraveller = createAsyncThunk(
 
 			const changes = {
 				firstName: data.firstName,
-				lastName: data.lastName,
+				lastInitial: lastInitialOf(data.lastName),
+				// A record saved before the surname moved still holds it here
+				lastName: null,
 				title: data.title,
 				tripDescription: data.tripDescription,
 				tripStart: data.tripStart,
@@ -417,6 +423,7 @@ export const updateTraveller = createAsyncThunk(
 							value,
 						]),
 					),
+					[DATABASE_PATHS.TRAVELLER_LAST_NAME(userId)]: data.lastName,
 					[DATABASE_PATHS.PUBLIC_TRIP(userId)]: toPublicTrip(changes),
 				})
 			} catch {
@@ -444,6 +451,7 @@ export const updateTraveller = createAsyncThunk(
 			const saved = {
 				...getState().travellers.selectedTraveller,
 				...changes,
+				lastName: data.lastName,
 				id: userId,
 			}
 			delete saved.daysInCity
@@ -484,7 +492,7 @@ export const updateTravellers = createAsyncThunk(
 			const travellers = Object.keys(responseData).map((key) => ({
 				id: key,
 				firstName: responseData[key].firstName,
-				lastName: responseData[key].lastName,
+				lastInitial: responseData[key].lastInitial,
 				title: responseData[key].title,
 				tripDescription: responseData[key].tripDescription,
 				tripStart: responseData[key].tripStart,
@@ -513,13 +521,9 @@ export const updateTravellers = createAsyncThunk(
 				(traveller) => traveller.id !== userId,
 			)
 
+			// The nav name comes from the session and the owner-only surname, not the list
 			if (loggedInTraveller) {
 				filteredTravellers.unshift(loggedInTraveller)
-				dispatch(
-					setTravellerName(
-						`${loggedInTraveller.firstName} ${loggedInTraveller.lastName}`,
-					),
-				)
 				return filteredTravellers
 			} else {
 				if (userId) {
@@ -551,14 +555,24 @@ export const updateTravellers = createAsyncThunk(
 
 export const loadTraveller = createAsyncThunk(
 	TRAVELLERS_ACTION_TYPES.LOAD_TRAVELLER,
-	async (travellerId, { rejectWithValue }) => {
+	async (travellerId, { getState, rejectWithValue }) => {
 		try {
-			const response = await databaseRequest(
-				DATABASE_PATHS.TRAVELLER(travellerId),
-				{
-					token: getSessionToken(),
-				},
-			)
+			const token = getSessionToken()
+			// Only the owner may read the surname, which Edit needs; failing to read it leaves the field empty rather than failing the trip
+			const isOwn = travellerId === selectUserId(getState())
+			const [response, lastName] = await Promise.all([
+				databaseRequest(DATABASE_PATHS.TRAVELLER(travellerId), {
+					token,
+				}),
+				isOwn
+					? databaseRequest(
+							DATABASE_PATHS.TRAVELLER_LAST_NAME(travellerId),
+							{ token },
+						)
+							.then((lastNameResponse) => lastNameResponse.json())
+							.catch(() => null)
+					: undefined,
+			])
 
 			const responseData = await response.json()
 
@@ -567,10 +581,9 @@ export const loadTraveller = createAsyncThunk(
 				throw new Error(ERROR_MESSAGES.DATA_NOT_FOUND)
 			}
 
-			return {
-				...responseData,
-				id: travellerId,
-			}
+			return isOwn
+				? { ...responseData, lastName, id: travellerId }
+				: { ...responseData, id: travellerId }
 		} catch (error) {
 			return rejectWithValue(
 				handleApiError(
@@ -586,15 +599,11 @@ export const loadTraveller = createAsyncThunk(
 const loadOwnName = async (userId, token, dispatch) => {
 	try {
 		const [firstName, lastName] = await Promise.all(
-			['firstName', 'lastName'].map(async (field) =>
-				(
-					await databaseRequest(
-						DATABASE_PATHS.TRAVELLER_FIELD(userId, field),
-						{
-							token,
-						},
-					)
-				).json(),
+			[
+				DATABASE_PATHS.TRAVELLER_FIELD(userId, 'firstName'),
+				DATABASE_PATHS.TRAVELLER_LAST_NAME(userId),
+			].map(async (path) =>
+				(await databaseRequest(path, { token })).json(),
 			),
 		)
 		if (firstName && lastName) {
@@ -691,6 +700,7 @@ export const deleteTraveller = createAsyncThunk(
 		try {
 			await saveTrip({
 				[DATABASE_PATHS.TRAVELLER(travellerId)]: null,
+				[DATABASE_PATHS.TRAVELLER_PRIVATE(travellerId)]: null,
 				[DATABASE_PATHS.PUBLIC_TRIP(travellerId)]: null,
 			})
 
@@ -740,6 +750,7 @@ export const deleteAccountTrip = createAsyncThunk(
 		try {
 			await saveTrip({
 				[DATABASE_PATHS.TRAVELLER(userId)]: null,
+				[DATABASE_PATHS.TRAVELLER_PRIVATE(userId)]: null,
 				[DATABASE_PATHS.PUBLIC_TRIP(userId)]: null,
 			})
 

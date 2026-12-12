@@ -63,12 +63,12 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
+- More private names: other travellers show as first name and surname initial ("Amara O.") when you are signed in too, and only you can read your own surname
 - Steadier photo viewer: when you swipe between photos, the counter, caption and city change with the photo instead of a moment after it
 - Consistent sign-out: Log out always lands on a plain login page and logging back in goes to Travellers, while a session that ends on its own keeps a public page open, signed out
 - Lighter trip cards and forms: Travellers cards show where each traveller is from and the languages they speak, the "You" tag is plain text, picked cities and languages are smaller chips, the extra trip details open from a "More details" link, and your own trip opened from My trip drops its back link
 - Smoother after updates: a page left open across a release reloads onto the new version instead of showing an error, content no longer lands under the header on phones, and Delete my trip says what it deletes
 - Filter counts and swipe to close: each filter option counts the travellers it would show with your other picks and greys out at none, bottom sheets close with a swipe down, and the header has a visible edge
-- Faster first load: the travellers list no longer waits on the App Check check, a returning signed-in visit shows the saved list at once while it refreshes, and photo upload code loads only when you upload or delete, so the first screen appears sooner
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
@@ -192,6 +192,9 @@ npm run public-trips:backfill [-- --write]
 # Move messages into conversation threads (see Setup > Message threads)
 npm run messages:migrate [-- --write]
 
+# Move surnames to the owner-only node, then remove them from the records (see Setup > Surnames)
+npm run surnames:move [-- --remove] [-- --write]
+
 # Mark accounts made before email verification as verified (see Setup > Verified email)
 npm run accounts:mark-verified [-- --write]
 
@@ -220,7 +223,7 @@ npm run photos:cache-control [-- --write]
     - **Realtime Database**
         - Copy the database URL and add it to your `.env` file under `VITE_BACKEND_BASE_URL`.
         - Rules live in [`database.rules.json`](firebase/database.rules.json) and are deployed with `npm run firebase:rules` (see [Firebase Security Rules](#firebase-security-rules)).
-          Travellers can only change their own record, and it holds only the fields the app writes, within the form's limits (names up to 50 characters, a title up to 60, a description up to 2,500, 1 to 10 cities, up to 12 photos). Only the two members can read a conversation; a message of up to 1,000 characters is accepted only from a signed-in traveller writing as themselves (`senderId`) with the server's time, at most one every 10 seconds (`messageSentAt`), together with both members' summaries in the same update, and is never edited. Each traveller alone sets their own `readAt` and `clearedAt`. The older `/messages` inboxes can only be read or deleted until the migration removes them.
+          Travellers can only change their own record, and it holds only the fields the app writes, within the form's limits (names up to 50 characters, a title up to 60, a description up to 2,500, 1 to 10 cities, up to 12 photos). A traveller's surname sits in `/travellerPrivate`, which only they can read; the record keeps its initial. Only the two members can read a conversation; a message of up to 1,000 characters is accepted only from a signed-in traveller writing as themselves (`senderId`) with the server's time, at most one every 10 seconds (`messageSentAt`), together with both members' summaries in the same update, and is never edited. Each traveller alone sets their own `readAt` and `clearedAt`. The older `/messages` inboxes can only be read or deleted until the migration removes them.
 
     - **Authentication**
         - Go to "Sign-in Method" and enable **Email/Password**. Ensure **Email link (passwordless sign-in)** is NOT enabled.
@@ -282,7 +285,7 @@ npm run account:delete -- someone@example.com --write
 
 #### Public trips
 
-Logged-out visitors read `/publicTrips`, a summary of each trip (first name and last initial, the trip's title, the first 200 characters of the description, cities, trip dates and the first three photos); the full `/travellers` records need sign-in. The app writes both in one update, so they stay in step. To build the summaries for trips saved before they existed, or to rebuild them, run the backfill with the [service-account key](#service-account-key). It only counts until you add `--write`, and it runs before `npm run firebase:rules` deploys the rule that closes `/travellers`. When the summary's fields change, deploy the rules that accept the new shape first, then rerun the backfill, then deploy the app:
+Logged-out visitors read `/publicTrips`, a summary of each trip (first name and last initial, the trip's title, the first 200 characters of the description, cities, trip dates and the first three photos); the full `/travellers` records need sign-in, and show other travellers by first name and last initial too. The app writes both in one update, so they stay in step. To build the summaries for trips saved before they existed, or to rebuild them, run the backfill with the [service-account key](#service-account-key). It only counts until you add `--write`, and it runs before `npm run firebase:rules` deploys the rule that closes `/travellers`. When the summary's fields change, deploy the rules that accept the new shape first, then rerun the backfill, then deploy the app:
 
 ```bash
 npm run public-trips:backfill
@@ -301,6 +304,20 @@ npm run messages:migrate -- --write
 ```
 
 Rerunning it is safe: a traveller whose conversation entry already holds a newer message keeps it.
+
+<a id="surnames"></a>
+
+#### Surnames
+
+Each surname lives in `/travellerPrivate/{uid}`, which only its owner can read, and the `/travellers` record keeps its initial (`lastInitial`), so a signed-in account sees other travellers as "Amara O.". Older records hold the surname itself. Deploy the rules first, then copy each surname and add its initial, leaving the record as it is, as the live app still reads it there; deploy the app; then remove the surnames from the records. Each step only counts until you add `--write`, and the removal skips any record without its copy:
+
+```bash
+npm run surnames:move
+npm run surnames:move -- --write
+# After the app is deployed
+npm run surnames:move -- --remove
+npm run surnames:move -- --remove --write
+```
 
 <a id="verified-email"></a>
 

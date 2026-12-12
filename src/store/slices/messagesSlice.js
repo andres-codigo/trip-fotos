@@ -26,6 +26,7 @@ import { databaseRequest } from '@/store/databaseRequest'
 
 import { handleApiError } from '@/utils/errorHandler'
 import { formatCity } from '@/utils/formatCity'
+import { publicName } from '@/utils/publicTrip'
 import { conversationId, otherMemberId, pushId } from '@/utils/conversationId'
 
 const isBlank = (value) => typeof value !== 'string' || value.trim() === ''
@@ -37,9 +38,6 @@ const initialState = {
 	// When this tab last sent, by its own clock, so a send inside the rules' gap fails with the reason rather than a refusal
 	lastSentAt: null,
 }
-
-const fullName = ({ firstName, lastName } = {}) =>
-	[firstName, lastName].filter(Boolean).join(' ')
 
 // The thread header names one place, the city without its country
 const firstCity = (cities) =>
@@ -59,7 +57,7 @@ const loadSender = async (senderId, token) => {
 		return traveller
 			? {
 					status: SENDER_STATUS.TRAVELLER,
-					name: fullName(traveller),
+					name: publicName(traveller),
 					place: firstCity(traveller.cities),
 				}
 			: { status: SENDER_STATUS.FORMER, name: null, place: null }

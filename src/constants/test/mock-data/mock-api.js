@@ -13,7 +13,7 @@ export const MOCK_API_RESPONSES = {
 	TRAVELLERS_RESPONSE: {
 		user1: {
 			firstName: MOCK_USER.FIRST_NAME,
-			lastName: MOCK_USER.LAST_NAME,
+			lastInitial: MOCK_USER.LAST_NAME[0],
 			title: 'A week in the city',
 			tripDescription: 'Test description',
 			tripStart: MOCK_TRIP_DATES.START,

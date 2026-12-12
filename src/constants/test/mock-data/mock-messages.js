@@ -57,7 +57,7 @@ export const mockConversationSummary = (id, isUnread = false) =>
 	Object.freeze({
 		id,
 		otherId: MOCK_THREADS.OTHER_ID,
-		otherName: MOCK_OTHER_USER.FULL_NAME,
+		otherName: MOCK_OTHER_USER.PUBLIC_NAME,
 		otherStatus: SENDER_STATUS.TRAVELLER,
 		otherPlace: null,
 		lastId: `${id}-last`,

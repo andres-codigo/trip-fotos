@@ -21,7 +21,7 @@ import { GLOBAL, PATHS } from '@/constants/ui'
 
 const traveller = {
 	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
-	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	lastInitial: 'L',
 	title: MOCK_TRIP_TEXT.TITLE,
 	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
 	tripStart: MOCK_SHORT_TRIP_DATES.START,

@@ -384,8 +384,9 @@ export const MESSAGES_CONFIG = Object.freeze({
 	SENDING: 'Sending…',
 	NOT_SENT: 'Not sent.',
 	TRY_AGAIN: 'Try again',
+	// A name ending in an initial ("Amara O.") already ends the sentence
 	SAY_HELLO: (name) =>
-		`This is the start of your conversation with ${name}. Say hello.`,
+		`This is the start of your conversation with ${name.endsWith('.') ? name : `${name}.`} Say hello.`,
 	SAY_HELLO_PREVIEW: 'Say hello',
 	FORMER_NOTE_TITLE: 'This traveller has left Trip Fotos.',
 	FORMER_NOTE: 'You can read this conversation but not reply.',

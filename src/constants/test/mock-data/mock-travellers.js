@@ -51,7 +51,7 @@ export const MOCK_TRAVELLERS = {
 	SAMPLE_TRAVELLER_ONE: {
 		id: 'user1',
 		firstName: MOCK_USER.FIRST_NAME,
-		lastName: MOCK_USER.LAST_NAME,
+		lastInitial: MOCK_USER.LAST_NAME[0],
 		title: 'A week in the city',
 		tripDescription: 'Test description',
 		tripStart: MOCK_TRIP_DATES.START,
@@ -63,7 +63,7 @@ export const MOCK_TRAVELLERS = {
 	SAMPLE_TRAVELLER_TWO: {
 		id: 'user2',
 		firstName: MOCK_OTHER_USER.FIRST_NAME,
-		lastName: MOCK_OTHER_USER.LAST_NAME,
+		lastInitial: MOCK_OTHER_USER.LAST_NAME[0],
 		title: 'Five days away',
 		tripDescription: 'Another test description',
 		// An older traveller, registered before trip dates, with only a length

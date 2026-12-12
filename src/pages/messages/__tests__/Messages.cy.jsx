@@ -50,7 +50,7 @@ describe('<Messages />', () => {
 			body: THREAD,
 		}).as('loadThread')
 		cy.intercept('GET', '**/travellers/other.json*', {
-			body: { firstName: 'Tomás', lastName: 'Silva' },
+			body: { firstName: 'Tomás', lastInitial: 'S' },
 		})
 		cy.intercept('PATCH', '**', { body: {} })
 

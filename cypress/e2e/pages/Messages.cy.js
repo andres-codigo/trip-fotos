@@ -35,8 +35,8 @@ const THREAD_URL = `**/${DATABASE_PATHS.CONVERSATION_MESSAGES('*')}.json*`
 const ME = () => TEST_USERS.TRAVELLER.ID
 const OTHER = () => TEST_USERS.OTHER_TRAVELLER.ID
 const CID = () => conversationId(ME(), OTHER())
-const ME_NAME = MOCK_USER.FULL_NAME
-const OTHER_NAME = MOCK_OTHER_USER.FULL_NAME
+const ME_NAME = MOCK_USER.PUBLIC_NAME
+const OTHER_NAME = MOCK_OTHER_USER.PUBLIC_NAME
 const REPLY = 'Walk up and take the tram down.'
 const ANSWER = 'Will do, thanks!'
 

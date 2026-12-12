@@ -14,7 +14,7 @@ import travellersReducer from '@/store/slices/travellersSlice'
 const SAMPLE_RECORDS = {
 	'traveller-1': {
 		firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
-		lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+		lastInitial: 'L',
 		tripDescription: 'Paris in spring',
 		daysInCity: 4,
 		cities: [MOCK_LEGACY_CITIES.TOKYO.id],
@@ -23,7 +23,7 @@ const SAMPLE_RECORDS = {
 	},
 	'traveller-2': {
 		firstName: MOCK_PEOPLE.GRACE.FIRST_NAME,
-		lastName: 'Hopper',
+		lastInitial: 'H',
 		tripDescription: 'A week in Lisbon',
 		daysInCity: 7,
 		cities: ['lisbon'],

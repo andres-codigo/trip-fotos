@@ -13,6 +13,10 @@ import {
 	MOCK_TRIP_TAGS,
 	MOCK_TRIP_TAGS_SOLO,
 } from '../src/constants/test/mock-data/mock-travellers.js'
+import {
+	MOCK_OTHER_USER,
+	MOCK_USER,
+} from '../src/constants/test/mock-data/mock-user.js'
 import { MOCK_THREADS } from '../src/constants/test/mock-data/mock-messages.js'
 import { toPublicTrips } from '../src/utils/publicTrip/index.js'
 import { conversationId } from '../src/utils/conversationId/index.js'
@@ -149,7 +153,7 @@ export const buildTravellers = () => {
 	return {
 		[SEED_USERS.TRAVELLER_ONE.uid]: {
 			firstName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName,
-			lastName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.lastName,
+			lastInitial: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.lastInitial,
 			title: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.title,
 			tripDescription:
 				MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripDescription,
@@ -172,7 +176,7 @@ export const buildTravellers = () => {
 		},
 		[SEED_USERS.TRAVELLER_TWO.uid]: {
 			firstName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.firstName,
-			lastName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.lastName,
+			lastInitial: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.lastInitial,
 			title: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.title,
 			tripDescription:
 				MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.tripDescription,
@@ -183,6 +187,16 @@ export const buildTravellers = () => {
 		},
 	}
 }
+
+// The surnames only their owners may read
+export const buildTravellerPrivate = () => ({
+	[SEED_USERS.TRAVELLER_ONE.uid]: {
+		lastName: MOCK_USER.LAST_NAME,
+	},
+	[SEED_USERS.TRAVELLER_TWO.uid]: {
+		lastName: MOCK_OTHER_USER.LAST_NAME,
+	},
+})
 
 const thread = (me, other, messages, now, { read }) => {
 	const cid = conversationId(me, other)
@@ -286,6 +300,7 @@ const writeData = async (db, bucket, now) => {
 	const travellers = buildTravellers()
 	await db.ref().set({
 		travellers,
+		travellerPrivate: buildTravellerPrivate(),
 		publicTrips: toPublicTrips(travellers),
 		...buildConversations(now),
 	})

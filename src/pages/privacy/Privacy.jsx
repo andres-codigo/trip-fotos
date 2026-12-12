@@ -41,11 +41,12 @@ const Privacy = () => {
 					description, trip dates, cities, photos and any photo
 					descriptions you provide are stored in Firebase Realtime
 					Database and Cloud Storage, and are shown to other signed-in
-					users. Anyone, signed in or not, can see your first name and
-					the initial of your last name, your trip title, the first
-					200 characters of your trip description, your cities, your
-					trip dates and your first three photos with their
-					descriptions.
+					users, except your last name: only you can read it, and
+					others see its initial. Anyone, signed in or not, can see
+					your first name and the initial of your last name, your trip
+					title, the first 200 characters of your trip description,
+					your cities, your trip dates and your first three photos
+					with their descriptions.
 				</p>
 
 				<h2 className="mt-6 mb-[1em] text-[1.17rem]">Messages</h2>

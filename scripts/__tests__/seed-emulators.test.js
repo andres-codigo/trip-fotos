@@ -10,6 +10,7 @@ import {
 	SEED_USERS,
 	assertEmulatorsOnly,
 	buildConversations,
+	buildTravellerPrivate,
 	buildTravellers,
 	extraUids,
 	needsFullSeed,
@@ -50,6 +51,14 @@ describe('seed-emulators', () => {
 			travellers[SEED_USERS.TRAVELLER_ONE.uid],
 			travellers[SEED_USERS.TRAVELLER_TWO.uid],
 		]
+
+		it('keeps each surname in the owner-only node, with only its initial on the record', () => {
+			const surnames = buildTravellerPrivate()
+			Object.entries(travellers).forEach(([uid, traveller]) => {
+				expect(traveller).not.toHaveProperty('lastName')
+				expect(traveller.lastInitial).toBe(surnames[uid].lastName[0])
+			})
+		})
 
 		it('has one traveller with several photos and one with none', () => {
 			expect(withPhotos.files.length).toBeGreaterThan(1)

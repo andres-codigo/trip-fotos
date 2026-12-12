@@ -29,6 +29,7 @@
 		"account:delete": "node --env-file-if-exists=.env scripts/delete-account.mjs",
 		"public-trips:backfill": "node --env-file-if-exists=.env scripts/backfill-public-trips.mjs",
 		"messages:migrate": "node --env-file-if-exists=.env scripts/migrate-messages-to-threads.mjs",
+		"surnames:move": "node --env-file-if-exists=.env scripts/move-surnames.mjs",
 		"accounts:mark-verified": "node scripts/mark-accounts-verified.mjs",
 		"photos:cache-control": "node --env-file-if-exists=.env scripts/set-photo-cache-control.mjs"
 	},

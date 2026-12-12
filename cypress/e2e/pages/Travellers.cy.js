@@ -20,6 +20,7 @@ import {
 	MOCK_TRIP_DATES,
 	MOCK_LEGACY_CITIES,
 } from '../../../src/constants/test/mock-data/mock-travellers'
+import { MOCK_USER } from '../../../src/constants/test/mock-data/mock-user'
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { VIEWPORTS } from '../../../src/constants/config/viewports'
 import {
@@ -268,13 +269,13 @@ describe('Travellers page > logged out', () => {
 		cy.get(TRAVELLERS_WELCOME_SELECTORS.ROOT).should('be.visible')
 		cy.get(PUBLIC_TRAVELLER_ITEM_SELECTORS.NAME)
 			.first()
-			.should('have.text', `${FIRST.firstName} ${FIRST.lastName[0]}.`)
+			.should('have.text', `${FIRST.firstName} ${FIRST.lastInitial}.`)
 		cy.get(PUBLIC_TRAVELLER_ITEM_SELECTORS.TITLE)
 			.first()
 			.should('have.text', FIRST.title)
 		cy.get(PUBLIC_TRAVELLER_ITEM_SELECTORS.NAME)
 			.last()
-			.should('have.text', `${SECOND.firstName} ${SECOND.lastName[0]}.`)
+			.should('have.text', `${SECOND.firstName} ${SECOND.lastInitial}.`)
 		// The seeded first traveller has four photos; only the first three are public
 		cy.get(PUBLIC_TRAVELLER_ITEM_SELECTORS.ROOT)
 			.first()
@@ -283,7 +284,7 @@ describe('Travellers page > logged out', () => {
 		cy.get(PUBLIC_TRAVELLER_ITEM_SELECTORS.EXCERPT)
 			.first()
 			.should('have.text', FIRST.tripDescription)
-		cy.contains(FIRST.lastName).should('not.exist')
+		cy.contains(MOCK_USER.LAST_NAME).should('not.exist')
 		cy.get(TRAVELLERS_LIST_SELECTORS.REGISTER_LINK).should('not.exist')
 	})
 
@@ -430,6 +431,22 @@ describe('Public trips database rules', () => {
 		cy.visit(loginUrl)
 		performLogin()
 		signedIn(DATABASE_PATHS.TRAVELLERS).its('status').should('eq', 200)
+	})
+
+	it("keeps another traveller's surname from a signed-in user", () => {
+		cy.visit(loginUrl)
+		performLogin()
+		signedIn(DATABASE_PATHS.TRAVELLERS).then(({ body }) => {
+			Object.values(body).forEach((traveller) =>
+				expect(traveller).not.to.have.property('lastName'),
+			)
+		})
+		signedIn(DATABASE_PATHS.TRAVELLER_PRIVATE(TEST_USERS.TRAVELLER.ID))
+			.its('status')
+			.should('be.oneOf', [401, 403])
+		signedIn(DATABASE_PATHS.TRAVELLER_LAST_NAME(TEST_USERS.TRAVELLER.ID))
+			.its('status')
+			.should('be.oneOf', [401, 403])
 	})
 
 	it('accepts a summary with only the public fields from its own traveller', () => {

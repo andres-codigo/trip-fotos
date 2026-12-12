@@ -20,7 +20,7 @@ const USER_ID = 'me'
 
 const record = (firstName, cities) => ({
 	firstName,
-	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	lastInitial: 'L',
 	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
 	daysInCity: 7,
 	cities,

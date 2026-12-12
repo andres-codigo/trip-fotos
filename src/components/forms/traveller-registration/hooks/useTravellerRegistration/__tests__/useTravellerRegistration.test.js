@@ -9,6 +9,7 @@ import {
 	MOCK_LEGACY_CITIES,
 	MOCK_PEOPLE,
 	MOCK_TRIP_DATES,
+	MOCK_USER,
 	MOCK_TRIP_TEXT,
 } from '@/constants/test'
 import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
@@ -206,6 +207,7 @@ describe('useTravellerRegistration', () => {
 			const { result } = renderHook(() =>
 				useTravellerRegistration({
 					...MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE,
+					lastName: MOCK_USER.LAST_NAME,
 					cities: [...maxCities, cityAt(TRIP_LIMITS.MAX_CITIES)],
 				}),
 			)
@@ -275,14 +277,9 @@ describe('useTravellerRegistration', () => {
 		const mockOnSuccess = vi.fn()
 		const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
 
-		const {
-			firstName,
-			lastName,
-			title,
-			tripDescription,
-			tripStart,
-			tripEnd,
-		} = MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE
+		const { firstName, title, tripDescription, tripStart, tripEnd } =
+			MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE
+		const lastName = MOCK_USER.LAST_NAME
 
 		act(() => {
 			result.current.handleInputChange({
@@ -427,6 +424,7 @@ describe('useTravellerRegistration', () => {
 			const { result } = renderHook(() =>
 				useTravellerRegistration({
 					...MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE,
+					lastName: MOCK_USER.LAST_NAME,
 					cities: [MOCK_CITIES.TOKYO],
 				}),
 			)
@@ -477,6 +475,7 @@ describe('useTravellerRegistration', () => {
 			const { result } = renderHook(() =>
 				useTravellerRegistration({
 					...MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE,
+					lastName: MOCK_USER.LAST_NAME,
 					cities: [MOCK_CITIES.TOKYO],
 				}),
 			)
