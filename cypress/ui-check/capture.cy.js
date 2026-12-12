@@ -457,13 +457,18 @@ const OTHER_NAME = MOCK_OTHER_USER.PUBLIC_NAME
 // Messages is a list beside the open thread from 1024px; below it, the list and the thread are separate screens
 const isSplit = (width) => width >= GLOBAL.BREAKPOINT.TABLET
 
-// Opening a thread marks it read, so each width puts the unread state back first
+// Opening a thread marks it read, so each width puts the seed's read point back first
+const SEED_READ_AT =
+	NOW -
+	MOCK_THREADS.TWO_SIDED.find(
+		({ id }) => id === MOCK_THREADS.TWO_SIDED_READ_THROUGH,
+	).ago
 const markUnread = () =>
 	cy.request({
 		method: 'PATCH',
 		url: emulatorDatabase(DATABASE_PATHS.USER_CONVERSATION(ME, OTHER_CID)),
 		headers: OWNER,
-		body: { readAt: null },
+		body: { readAt: SEED_READ_AT },
 	})
 
 const openThread = (cid) => {

@@ -198,7 +198,7 @@ export const buildTravellerPrivate = () => ({
 	},
 })
 
-const thread = (me, other, messages, now, { read }) => {
+const thread = (me, other, messages, now, { readThrough }) => {
 	const cid = conversationId(me, other)
 	const stored = messages.map(({ id, fromOther, message, ago }) => ({
 		id,
@@ -219,20 +219,23 @@ const thread = (me, other, messages, now, { read }) => {
 		messages: Object.fromEntries(
 			stored.map(({ id, ...message }) => [id, message]),
 		),
-		[me]: { ...summary(other), ...(read && { readAt: last.createdAt }) },
+		[me]: {
+			...summary(other),
+			readAt: stored.find(({ id }) => id === readThrough).createdAt,
+		},
 		[other]: summary(me),
 	}
 }
 
-// `now` lets /ui-check seed against the clock it freezes, so "12 min ago" reads the same in every run. One thread both seeded travellers wrote in (unread for the first), one from a former traveller, and one email-only message
+// `now` lets /ui-check seed against the clock it freezes, so "12 min ago" reads the same in every run. One thread both seeded travellers wrote in (its last messages unread for the first), one from a former traveller, and one email-only message
 export const buildConversations = (now = Date.now()) => {
 	const one = SEED_USERS.TRAVELLER_ONE.uid
 	const two = SEED_USERS.TRAVELLER_TWO.uid
 	const twoSided = thread(one, two, MOCK_THREADS.TWO_SIDED, now, {
-		read: false,
+		readThrough: MOCK_THREADS.TWO_SIDED_READ_THROUGH,
 	})
 	const former = thread(one, SEED_FORMER_ID, MOCK_THREADS.FORMER, now, {
-		read: true,
+		readThrough: MOCK_THREADS.FORMER.at(-1).id,
 	})
 	const { id, ...legacy } = MOCK_THREADS.LEGACY
 	return {

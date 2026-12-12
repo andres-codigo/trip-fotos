@@ -53,7 +53,7 @@ const openOtherThread = (length = MOCK_THREADS.TWO_SIDED.length) => {
 	cy.get(MESSAGE_BUBBLE_SELECTORS.ROOT).should('have.length', length)
 }
 
-// Signs in as the seeded traveller: an unread two-sided thread with the other traveller, a read one from a former traveller, and one email-only message
+// Signs in as the seeded traveller: a two-sided thread with its last messages unread with the other traveller, a read one from a former traveller, and one email-only message
 describe('Logged in > Messages page', () => {
 	beforeEach(() => {
 		cy.resetEmulators()
