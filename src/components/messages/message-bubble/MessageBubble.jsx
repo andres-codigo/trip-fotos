@@ -67,7 +67,7 @@ function MessageBubble({
 						{notice}
 						<button
 							type="button"
-							className="min-h-11 cursor-pointer border-0 bg-transparent p-0 font-sans text-xs text-danger-text underline underline-offset-2"
+							className="min-h-11 shrink-0 cursor-pointer border-0 bg-transparent p-0 font-sans text-xs whitespace-nowrap text-danger-text underline underline-offset-2"
 							data-cy={MESSAGE_BUBBLE.TRY_AGAIN}
 							onClick={() => onRetry?.()}>
 							{MESSAGES_CONFIG.TRY_AGAIN}

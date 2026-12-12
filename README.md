@@ -63,12 +63,12 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
+- Tidier long threads: a thread with new messages opens at the "New" divider with the newest message in full, the Messages page no longer scrolls past its footer, and "Try again" on an unsent message stays on one line
 - More private names: other travellers show as first name and surname initial ("Amara O.") when you are signed in too, and only you can read your own surname
 - Steadier photo viewer: when you swipe between photos, the counter, caption and city change with the photo instead of a moment after it
 - Consistent sign-out: Log out always lands on a plain login page and logging back in goes to Travellers, while a session that ends on its own keeps a public page open, signed out
 - Lighter trip cards and forms: Travellers cards show where each traveller is from and the languages they speak, the "You" tag is plain text, picked cities and languages are smaller chips, the extra trip details open from a "More details" link, and your own trip opened from My trip drops its back link
 - Smoother after updates: a page left open across a release reloads onto the new version instead of showing an error, content no longer lands under the header on phones, and Delete my trip says what it deletes
-- Filter counts and swipe to close: each filter option counts the travellers it would show with your other picks and greys out at none, bottom sheets close with a swipe down, and the header has a visible edge
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
@@ -261,7 +261,7 @@ npm run dev -- --mode emulators   # in a second terminal: the app against them
 
 `--mode emulators` loads [`.env.emulators`](.env.emulators), which sets `VITE_USE_FIREBASE_EMULATORS` (the dev server, or a build made with `--mode emulators` as the E2E runner does; a Vercel build ignores it) and `VITE_DATABASE_NAMESPACE`. The namespace is added to every Realtime Database request as `?ns=`, because the emulator serves a request without one from a namespace that has no rules. **Never set either variable in Vercel.**
 
-`npm run emulators:seed` clears the emulators and loads a fixed data set: a standard user (not a traveller), two travellers (one with four photos and all eight badge tones, one with none) and conversations for the first traveller (an unread two-sided thread with the second traveller, a read one from a former traveller, and an older email-only message). Run it through `firebase emulators:exec` so the host variables are set; it refuses to run without them, so it can never write to the live project. The accounts are listed in [`scripts/seed-emulators.mjs`](scripts/seed-emulators.mjs), and `cy.task('seedEmulators')` re-seeds from a spec.
+`npm run emulators:seed` clears the emulators and loads a fixed data set: a standard user (not a traveller), two travellers (one with four photos and all eight badge tones, one with none) and conversations for the first traveller (a two-sided thread with the second traveller, long enough to scroll on a phone and read up to its last two messages, a read one from a former traveller, and an older email-only message). Run it through `firebase emulators:exec` so the host variables are set; it refuses to run without them, so it can never write to the live project. The accounts are listed in [`scripts/seed-emulators.mjs`](scripts/seed-emulators.mjs), and `cy.task('seedEmulators')` re-seeds from a spec.
 
 <a id="service-account-key"></a>
 
