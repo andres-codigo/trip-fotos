@@ -231,6 +231,7 @@ const TravellerFilter = ({
 	onToggle,
 	onToggleTag = () => {},
 	onShowAll,
+	hasRefresh = false,
 }) => {
 	const [isSheetOpen, setIsSheetOpen] = useState(false)
 
@@ -253,7 +254,12 @@ const TravellerFilter = ({
 				<legend className="sr-only">
 					{TRAVELLER_FILTER_CONFIG.LEGEND}
 				</legend>
-				<div className="flex flex-wrap items-center gap-2">
+				{/* Keeps clear the 44px Refresh the list lays over the row's end, and the gap before it */}
+				<div
+					className={cn(
+						'flex flex-wrap items-center gap-2',
+						hasRefresh && 'pr-13',
+					)}>
 					<FilterPill
 						label={TRAVELLER_FILTER_CONFIG.CITY_LABEL}
 						count={selectedIds.length}
@@ -396,6 +402,7 @@ TravellerFilter.propTypes = {
 	onToggle: PropTypes.func.isRequired,
 	onToggleTag: PropTypes.func,
 	onShowAll: PropTypes.func.isRequired,
+	hasRefresh: PropTypes.bool,
 }
 
 export default TravellerFilter

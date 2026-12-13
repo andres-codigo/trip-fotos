@@ -1,12 +1,19 @@
 import { useSelector } from 'react-redux'
 
+import { cn } from '@/utils/cn'
 import useViewport from '@/utils/useViewport'
 
 import { TRAVELLERS_PAGE_SKELETON } from '@/constants/test'
 import { TRAVELLERS_LIST_CONFIG } from '@/constants/travellers'
-import { ACCESSIBILITY, GLOBAL, PAGE_LAYOUT } from '@/constants/ui'
+import {
+	ACCESSIBILITY,
+	GLOBAL,
+	PAGE_LAYOUT,
+	TRAVELLERS_FILTER_REFRESH,
+} from '@/constants/ui'
 
 import { selectIsAuthenticated } from '@/store/slices/authenticationSlice'
+import { selectHasTravellersControlsRow } from '@/store/slices/travellersSlice'
 
 import TravellersSkeleton from '@/components/travellers/travellers-skeleton/TravellersSkeleton'
 import TravellersWelcome from '@/components/travellers/travellers-welcome/TravellersWelcome'
@@ -14,6 +21,7 @@ import TravellersWelcome from '@/components/travellers/travellers-welcome/Travel
 // The route fallback while the page's code downloads: the page as it first renders, so the page's own loading state takes over with nothing moving
 const TravellersPageSkeleton = () => {
 	const isLoggedIn = useSelector(selectIsAuthenticated)
+	const hasControlsRow = useSelector(selectHasTravellersControlsRow)
 	const { isDesktop } = useViewport()
 
 	return (
@@ -26,13 +34,20 @@ const TravellersPageSkeleton = () => {
 			<div className={PAGE_LAYOUT.GRID}>
 				{!isLoggedIn && <TravellersWelcome />}
 				<h1 className="sr-only">{TRAVELLERS_LIST_CONFIG.TITLE}</h1>
-				{/* Keeps the controls row as tall as the page's, where the Refresh button sits from desktop up */}
-				{isDesktop && (
+				{/* Keeps a 44px slot where the page's Refresh sits from desktop up: on Register's row, or else at the end of the filter row */}
+				{isDesktop && hasControlsRow && (
 					<div className="mb-4 flex justify-end">
 						<span className="size-11" />
 					</div>
 				)}
-				<TravellersSkeleton isPublic={!isLoggedIn} />
+				<div className="relative">
+					{isDesktop && !hasControlsRow && (
+						<span
+							className={cn(TRAVELLERS_FILTER_REFRESH, 'size-11')}
+						/>
+					)}
+					<TravellersSkeleton isPublic={!isLoggedIn} />
+				</div>
 			</div>
 		</main>
 	)

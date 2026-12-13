@@ -50,6 +50,7 @@ vi.mock('@/store/slices/travellersSlice', () => ({
 	selectTravellers: vi.fn(),
 	selectIsTraveller: vi.fn(),
 	selectIsTravellerKnown: vi.fn(),
+	selectHasTravellersControlsRow: vi.fn(),
 }))
 
 vi.mock('@/store/slices/authenticationSlice', () => ({
@@ -164,6 +165,17 @@ describe('<TravellersList />', () => {
 		vi.mocked(authenticationSlice.selectUserName).mockReturnValue(null)
 		vi.mocked(authenticationSlice.selectUserEmail).mockReturnValue(null)
 		vi.mocked(travellersSlice.selectIsTravellerKnown).mockReturnValue(true)
+		// Follows the mocked session and traveller check, as the real selector does (its own test is in the slice)
+		vi.mocked(
+			travellersSlice.selectHasTravellersControlsRow,
+		).mockImplementation(
+			(state) =>
+				authenticationSlice.selectIsAuthenticated(state) &&
+				!(
+					travellersSlice.selectIsTravellerKnown(state) &&
+					travellersSlice.selectIsTraveller(state)
+				),
+		)
 	})
 
 	const setupMocksForHasTravellers = () => {
@@ -549,6 +561,71 @@ describe('<TravellersList />', () => {
 			expect(controls).toContainElement(
 				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.REGISTER_LINK),
 			)
+		})
+		// The filter row's position is the component test's; here, which row holds Refresh
+		it.each([
+			['a traveller', true, true],
+			['a visitor', false, false],
+		])(
+			'should give %s a lone Refresh with no controls row',
+			async (_, isLoggedIn, isTraveller) => {
+				setupMocksForHasTravellers()
+				vi.mocked(
+					authenticationSlice.selectIsAuthenticated,
+				).mockReturnValue(isLoggedIn)
+				vi.mocked(travellersSlice.selectPublicTrips).mockReturnValue(
+					MOCK_TRAVELLERS.SAMPLE_TRAVELLERS,
+				)
+				vi.mocked(travellersSlice.selectIsTraveller).mockReturnValue(
+					isTraveller,
+				)
+				await act(async () => {
+					renderTravellersList()
+				})
+
+				expect(
+					screen.queryByTestId(TEST_IDS.TRAVELLERS_LIST.CONTROLS),
+				).not.toBeInTheDocument()
+				expect(
+					screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON),
+				).toBeInTheDocument()
+			},
+		)
+
+		// Register could still appear, so the row holds its place rather than push the page down later
+		it('should keep Refresh on the controls row while the traveller check is pending', async () => {
+			setupMocksForHasTravellers()
+			vi.mocked(travellersSlice.selectIsTraveller).mockReturnValue(true)
+			vi.mocked(travellersSlice.selectIsTravellerKnown).mockReturnValue(
+				false,
+			)
+			await act(async () => {
+				renderTravellersList()
+			})
+
+			expect(
+				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.CONTROLS),
+			).toContainElement(
+				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON),
+			)
+		})
+
+		// Try again does its job, and it would sit over the error card
+		it('should hide a lone Refresh on a load error', async () => {
+			setupMocksForPropState()
+			vi.mocked(travellersSlice.selectIsTraveller).mockReturnValue(true)
+			await act(async () => {
+				renderTravellersList({
+					initialError: MOCK_ERROR_MESSAGES.INITIAL_ERROR,
+				})
+			})
+
+			expect(
+				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.LOAD_ERROR),
+			).toBeInTheDocument()
+			expect(
+				screen.queryByTestId(TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON),
+			).not.toBeInTheDocument()
 		})
 	})
 
