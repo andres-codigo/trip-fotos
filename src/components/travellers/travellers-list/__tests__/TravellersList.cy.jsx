@@ -115,6 +115,36 @@ describe('<TravellersList />', () => {
 		})
 	})
 
+	// Up to the tablet breakpoint a pull refreshes the list, so there is no Refresh button and no controls row
+	it('has no controls row at the tablet breakpoint', () => {
+		cy.viewport(GLOBAL.BREAKPOINT.TABLET, VIEWPORTS.DESKTOP.HEIGHT)
+		mountList({ travellers: alreadyLoaded() })
+
+		cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLERS_LIST).should('be.visible')
+		cy.get(TRAVELLERS_LIST_SELECTORS.CONTROLS).should('not.exist')
+	})
+
+	// The page title is for screen readers only, so Refresh sits alone at the row's right edge
+	;[GLOBAL.BREAKPOINT.TABLET + 1, VIEWPORTS.DESKTOP.WIDTH].forEach(
+		(width) => {
+			it(`puts Refresh at the right edge of the list at ${width}px`, () => {
+				cy.viewport(width, VIEWPORTS.DESKTOP.HEIGHT)
+				mountList({ travellers: alreadyLoaded() })
+
+				cy.get(TRAVELLERS_LIST_SELECTORS.PULL_AREA).then(($area) => {
+					const area = $area[0].getBoundingClientRect()
+					cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON).should(
+						($button) => {
+							const button = $button[0].getBoundingClientRect()
+							expect(button.right).to.equal(area.right)
+							expect(button.top).to.equal(area.top)
+						},
+					)
+				})
+			})
+		},
+	)
+
 	// The page pads 1.25rem at the sides and 1.5rem (2rem above 768px) under the header
 	;[
 		[VIEWPORTS.PHONE.WIDTH, 24],
@@ -130,7 +160,13 @@ describe('<TravellersList />', () => {
 					.then(($el) => $el[0].getBoundingClientRect().top)
 
 			top(TRAVELLERS_LIST_SELECTORS.PULL_AREA).then((areaTop) => {
-				top(TRAVELLERS_LIST_SELECTORS.CONTROLS).should('equal', areaTop)
+				// Up to the tablet breakpoint there is no controls row, so the first visible content starts the area
+				cy.get(TRAVELLERS_LIST_SELECTORS.PULL_AREA).should(($area) => {
+					const first = [...$area[0].children].find(
+						(child) => child.getBoundingClientRect().height > 1,
+					)
+					expect(first.getBoundingClientRect().top).to.equal(areaTop)
+				})
 				cy.get(TRAVELLERS_LIST_SELECTORS.PULL_AREA)
 					.trigger('touchstart', {
 						touches: [{ clientX: 50, clientY: 0 }],

@@ -1771,10 +1771,8 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(TRAVELLERS_LIST_SELECTORS.SKELETON_LIST).should(
 					'be.visible',
 				)
-				// The route fallback has the same skeletons; the disabled Refresh is the page's own, so its load has started and taken the held reply
-				cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON).should(
-					'be.disabled',
-				)
+				// The route fallback has the same skeletons; the pull area is the page's own, so its load has started and taken the held reply
+				cy.get(TRAVELLERS_LIST_SELECTORS.PULL_AREA).should('exist')
 				cy.get(welcomeLine).should('be.visible')
 				freezeAnimation()
 				shot(`public-travellers-loading-${width}`)
@@ -2424,7 +2422,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		})
 
 		capture('travellers-loading', () => {
-			// Held open so the skeleton cards, and the disabled Refresh and Register, stay on screen
+			// Held open so the skeleton cards, and the disabled Refresh (desktop) and Register, stay on screen
 			cy.intercept(
 				'GET',
 				`**/${DATABASE_PATHS.TRAVELLERS}.json*`,
@@ -2440,9 +2438,13 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(TRAVELLERS_LIST_SELECTORS.SKELETON_LIST).should(
 					'be.visible',
 				)
-				cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON).should(
-					'be.disabled',
-				)
+				cy.get(TRAVELLERS_LIST_SELECTORS.PULL_AREA).should('exist')
+				// Refresh is a button only above the tablet breakpoint, where no pull refreshes the list
+				if (width > GLOBAL.BREAKPOINT.TABLET) {
+					cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON).should(
+						'be.disabled',
+					)
+				}
 				cy.get(TRAVELLERS_LIST_SELECTORS.REGISTER_LINK).should(
 					'have.attr',
 					'aria-disabled',
@@ -2564,6 +2566,20 @@ describe(`UI check capture (${LABEL})`, () => {
 			})
 		})
 
+		const STRIP = PULL_TO_REFRESH_INDICATOR_SELECTORS.ROOT
+		// The gesture starts only with the page at the top, and Cypress would scroll the area under the header first
+		const touchAt = (type, clientY) =>
+			cy.get(TRAVELLERS_LIST_SELECTORS.PULL_AREA).trigger(type, {
+				touches: [{ clientX: 100, clientY }],
+				changedTouches: [{ clientX: 100, clientY }],
+				scrollBehavior: false,
+			})
+		const pullTo = (clientY) => {
+			cy.scrollTo(0, 0)
+			touchAt('touchstart', 0)
+			touchAt('touchmove', clientY)
+		}
+
 		capture('travellers-refresh-error', () => {
 			eachWidth((width) => {
 				visit(PATHS.TRAVELLERS)
@@ -2573,7 +2589,13 @@ describe(`UI check capture (${LABEL})`, () => {
 					statusCode: 500,
 					body: {},
 				}).as('failedRefresh')
-				cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON).click()
+				// Up to the tablet breakpoint a pull refreshes the list, which has no Refresh button there
+				if (width > GLOBAL.BREAKPOINT.TABLET) {
+					cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON).click()
+				} else {
+					pullTo(200)
+					touchAt('touchend', 200)
+				}
 				cy.wait('@failedRefresh')
 				cy.get(TRAVELLERS_LIST_SELECTORS.LOAD_ERROR).should(
 					'be.visible',
@@ -2585,20 +2607,6 @@ describe(`UI check capture (${LABEL})`, () => {
 		})
 
 		capture('travellers-pull-refresh', () => {
-			const PULL_AREA = TRAVELLERS_LIST_SELECTORS.PULL_AREA
-			const STRIP = PULL_TO_REFRESH_INDICATOR_SELECTORS.ROOT
-			// The gesture starts only with the page at the top, and Cypress would scroll the area under the header first
-			const touchAt = (type, clientY) =>
-				cy.get(PULL_AREA).trigger(type, {
-					touches: [{ clientX: 100, clientY }],
-					changedTouches: [{ clientX: 100, clientY }],
-					scrollBehavior: false,
-				})
-			const pullTo = (clientY) => {
-				cy.scrollTo(0, 0)
-				touchAt('touchstart', 0)
-				touchAt('touchmove', clientY)
-			}
 			eachWidth((width) => {
 				visit(PATHS.TRAVELLERS)
 				cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should('exist')
