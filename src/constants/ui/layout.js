@@ -34,4 +34,7 @@ export const CARD_PHOTOS = Object.freeze({
 export const TRAVELLERS_GRID =
 	'mx-0 mt-0 -mb-4 grid list-none grid-cols-1 gap-x-4 gap-y-0 p-0 sm:grid-cols-2 lg:grid-cols-3'
 
+// Refresh where it ends the Travellers filter row: the list area's top right, which the filter's top margin, collapsing through it, puts level with the pills; it holds still while the skeleton stands in for the filters
+export const TRAVELLERS_FILTER_REFRESH = 'absolute top-0 right-0'
+
 // The Messages lists, shared by the page and its skeleton

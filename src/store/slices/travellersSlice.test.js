@@ -50,6 +50,7 @@ import travellersReducer, {
 	selectTravellers,
 	selectIsTraveller,
 	selectIsTravellerKnown,
+	selectHasTravellersControlsRow,
 	selectTravellerName,
 	selectSelectedTraveller,
 	selectUploadProgress,
@@ -2137,6 +2138,46 @@ describe('travellersSlice', () => {
 					authentication: { userId },
 				})
 				expect(result).toBe(expected)
+			},
+		)
+
+		it.each([
+			['a visitor', null, null, false, false],
+			[
+				'a user the check has not reached',
+				MOCK_USER.USER_ID,
+				null,
+				false,
+				true,
+			],
+			[
+				'a known non-traveller',
+				MOCK_USER.USER_ID,
+				MOCK_USER.USER_ID,
+				false,
+				true,
+			],
+			[
+				'a known traveller',
+				MOCK_USER.USER_ID,
+				MOCK_USER.USER_ID,
+				true,
+				false,
+			],
+		])(
+			'should say whether %s has the Travellers controls row',
+			(_, userId, isTravellerCheckedFor, isTraveller, expected) => {
+				// Not Once: reselect calls its inputs twice on a first run, to check they are stable
+				selectUserId.mockReturnValue(userId)
+				onTestFinished(() =>
+					selectUserId.mockReturnValue(MOCK_USER.USER_ID),
+				)
+				expect(
+					selectHasTravellersControlsRow({
+						travellers: { isTraveller, isTravellerCheckedFor },
+						authentication: { userId },
+					}),
+				).toBe(expected)
 			},
 		)
 

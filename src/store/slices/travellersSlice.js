@@ -984,6 +984,13 @@ export const selectIsTravellerKnown = createSelector(
 		Boolean(userId) && isTravellerCheckedFor === userId,
 )
 
+// Register's row on Travellers: signed in until the check shows the user is a traveller, so Register appearing never pushes the page down
+export const selectHasTravellersControlsRow = createSelector(
+	[selectUserId, selectIsTraveller, selectIsTravellerKnown],
+	(userId, isTraveller, isTravellerKnown) =>
+		Boolean(userId) && !(isTravellerKnown && isTraveller),
+)
+
 export const selectTravellerName = createSelector(
 	[selectTravellersState],
 	(travellersState) => travellersState.travellerName,

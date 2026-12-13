@@ -5,6 +5,8 @@ import {
 	PULL_TO_REFRESH_INDICATOR_SELECTORS,
 	TRAVELLER_ITEM_SELECTORS,
 	TRAVELLERS_LIST_SELECTORS,
+	TRAVELLER_FILTER_SELECTORS,
+	FILTER_SKELETON_SELECTORS,
 	MOCK_LEGACY_CITIES,
 	MOCK_PEOPLE,
 	MOCK_TRIP_TEXT,
@@ -144,6 +146,59 @@ describe('<TravellersList />', () => {
 			})
 		},
 	)
+
+	// A traveller has no Register, so Refresh ends the filter row rather than holding a row of its own
+	const asTraveller = (overrides = {}) =>
+		alreadyLoaded({
+			isTraveller: true,
+			isTravellerCheckedFor: USER_ID,
+			...overrides,
+		})
+
+	const expectRefreshEndsRow = (firstPillSelector) =>
+		cy.get(TRAVELLERS_LIST_SELECTORS.PULL_AREA).should(($area) => {
+			const area = $area[0].getBoundingClientRect()
+			const button = $area
+				.find(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON)[0]
+				.getBoundingClientRect()
+			const pill = $area
+				.find(firstPillSelector)[0]
+				.getBoundingClientRect()
+			expect(button.right).to.equal(area.right)
+			expect(button.top).to.equal(pill.top)
+			expect(button.height).to.equal(pill.height)
+		})
+
+	;[GLOBAL.BREAKPOINT.TABLET + 1, VIEWPORTS.DESKTOP.WIDTH].forEach(
+		(width) => {
+			it(`ends the filter row with a lone Refresh, clear of Show all trips, at ${width}px`, () => {
+				cy.viewport(width, VIEWPORTS.DESKTOP.HEIGHT)
+				mountList({ travellers: asTraveller() })
+
+				cy.get(TRAVELLERS_LIST_SELECTORS.CONTROLS).should('not.exist')
+				expectRefreshEndsRow(TRAVELLER_FILTER_SELECTORS.PILL)
+				cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_ALL).should(
+					($showAll) => {
+						const button = Cypress.$(
+							TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON,
+						)[0].getBoundingClientRect()
+						expect(
+							$showAll[0].getBoundingClientRect().right,
+						).to.equal(button.left - 8)
+					},
+				)
+			})
+		},
+	)
+
+	// The button stays where it is while the skeleton stands in for the filters, so nothing moves
+	it('keeps a lone Refresh at the end of the filter placeholder while loading', () => {
+		cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
+		mountList({ travellers: asTraveller(), props: { isLoading: true } })
+
+		cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON).should('be.disabled')
+		expectRefreshEndsRow(FILTER_SKELETON_SELECTORS.PILL)
+	})
 
 	// The page pads 1.25rem at the sides and 1.5rem (2rem above 768px) under the header
 	;[

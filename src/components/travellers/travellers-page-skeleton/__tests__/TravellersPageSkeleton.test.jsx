@@ -14,10 +14,14 @@ import {
 } from '@/constants/test'
 import { TRAVELLERS_LIST_CONFIG } from '@/constants/travellers'
 import authenticationReducer from '@/store/slices/authenticationSlice'
+import travellersReducer from '@/store/slices/travellersSlice'
 
 const renderPage = (userId = null) => {
 	const store = configureTestStore({
-		reducer: { authentication: authenticationReducer },
+		reducer: {
+			authentication: authenticationReducer,
+			travellers: travellersReducer,
+		},
 		preloadedState: {
 			authentication: {
 				...authenticationReducer(undefined, { type: '@@init' }),
