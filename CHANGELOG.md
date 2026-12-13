@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.1](https://github.com/andres-codigo/trip-fotos-react/compare/v0.35.0...v0.35.1) (2026-12-13)
+
+
+### Enhancements
+
+* end the desktop Travellers filter row with a lone Refresh ([#995](https://github.com/andres-codigo/trip-fotos-react/issues/995)) ([eba9990](https://github.com/andres-codigo/trip-fotos-react/commit/eba99903790ea31978b7d1449c7e00480d5c0169))
+
 ## [0.35.0](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.22...v0.35.0) (2026-12-13)
 
 
