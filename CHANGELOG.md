@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.0](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.22...v0.35.0) (2026-12-13)
+
+
+### Features
+
+* hide the Travellers and Messages page titles ([#990](https://github.com/andres-codigo/trip-fotos-react/issues/990)) ([95e095c](https://github.com/andres-codigo/trip-fotos-react/commit/95e095c07213a4b0e05a0371054b355cecaf6aed))
+
 ## [0.34.22](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.21...v0.34.22) (2026-12-12)
 
 
