@@ -147,6 +147,8 @@ const openCityPill = () =>
 describe('<TravellersList />', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
+		// Desktop by default, where Refresh is a button; the pull tests narrow it
+		window.innerWidth = 1280
 		vi.mocked(travellersSlice.loadTravellers).rejected = {
 			match: () => false,
 		}
@@ -525,7 +527,7 @@ describe('<TravellersList />', () => {
 			)
 		})
 
-		it('should keep the heading, refresh and register in the title row', async () => {
+		it('should keep the page heading for screen readers and put refresh and register on the controls row', async () => {
 			setupMocksForHasTravellers()
 			setupMocksForLoggedInUser()
 			vi.mocked(travellersSlice.selectIsTraveller).mockReturnValue(false)
@@ -536,12 +538,11 @@ describe('<TravellersList />', () => {
 			const controls = screen.getByTestId(
 				TEST_IDS.TRAVELLERS_LIST.CONTROLS,
 			)
-			expect(controls).toContainElement(
-				screen.getByRole('heading', {
-					level: 1,
-					name: TRAVELLERS_LIST_CONFIG.TITLE,
-				}),
-			)
+			const heading = screen.getByRole('heading', {
+				level: 1,
+				name: TRAVELLERS_LIST_CONFIG.TITLE,
+			})
+			expect(controls).not.toContainElement(heading)
 			expect(controls).toContainElement(
 				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON),
 			)
@@ -746,6 +747,7 @@ describe('<TravellersList />', () => {
 		})
 
 		it('should go back to the first page once a pulled refresh is in', async () => {
+			window.innerWidth = GLOBAL.BREAKPOINT.TABLET
 			setupMocksForManyTravellers(makeTravellers(30))
 			await act(async () => {
 				renderTravellersList()
@@ -786,8 +788,23 @@ describe('<TravellersList />', () => {
 		const getRefreshStatus = () =>
 			screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.REFRESH_STATUS)
 
-		afterEach(() => {
-			window.innerWidth = 1024
+		beforeEach(() => {
+			window.innerWidth = GLOBAL.BREAKPOINT.TABLET
+		})
+
+		it('has no Refresh button, nor a controls row for a traveller, where a pull refreshes', async () => {
+			setupMocksForHasTravellers()
+			vi.mocked(travellersSlice.selectIsTraveller).mockReturnValue(true)
+			await act(async () => {
+				renderTravellersList()
+			})
+
+			expect(
+				screen.queryByTestId(TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON),
+			).not.toBeInTheDocument()
+			expect(
+				screen.queryByTestId(TEST_IDS.TRAVELLERS_LIST.CONTROLS),
+			).not.toBeInTheDocument()
 		})
 
 		it('reloads with the cards kept in view, announcing the refresh and its end', async () => {
@@ -817,9 +834,6 @@ describe('<TravellersList />', () => {
 			expect(
 				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.LIST),
 			).toBeInTheDocument()
-			expect(
-				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON),
-			).toBeDisabled()
 
 			await act(async () => resolveLoad({}))
 
@@ -829,9 +843,6 @@ describe('<TravellersList />', () => {
 			expect(
 				screen.queryByText(GLOBAL.PULL_TO_REFRESH.LABEL.REFRESHING),
 			).not.toBeInTheDocument()
-			expect(
-				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON),
-			).not.toBeDisabled()
 		})
 
 		it('does not reload on a pull short of the threshold', async () => {
@@ -868,6 +879,7 @@ describe('<TravellersList />', () => {
 		})
 
 		it('announces a refresh from the button too', async () => {
+			window.innerWidth = 1280
 			setupMocksForHasTravellers()
 			await act(async () => {
 				renderTravellersList()
@@ -987,8 +999,18 @@ describe('<TravellersList />', () => {
 			).toHaveLength(1)
 		})
 
-		it('says there are no trips yet, with no Refresh, when the list is empty', async () => {
+		it('says there are no trips yet, with no controls row, when the list is empty', async () => {
 			await renderLoaded()
+
+			expect(
+				screen.queryByTestId(TEST_IDS.TRAVELLERS_LIST.CONTROLS),
+			).not.toBeInTheDocument()
+			expect(
+				screen.getByRole('heading', {
+					level: 1,
+					name: TRAVELLERS_LIST_CONFIG.TITLE,
+				}),
+			).toBeInTheDocument()
 
 			expect(
 				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.NO_PUBLIC_TRIPS),

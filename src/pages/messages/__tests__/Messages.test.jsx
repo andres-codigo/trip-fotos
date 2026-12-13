@@ -197,13 +197,16 @@ describe('Messages page', () => {
 			).not.toBeInTheDocument()
 		})
 
-		it('shows the empty state with Browse travellers', async () => {
+		it('shows the empty state with Browse travellers and a blank summary', async () => {
 			stubDatabase({ list: null, legacy: null })
 			renderPage()
 
 			expect(
 				await screen.findByTestId(MESSAGES_PAGE.EMPTY),
 			).toHaveTextContent(MESSAGES_CONFIG.EMPTY_TITLE)
+			expect(
+				screen.getByTestId(MESSAGES_PAGE.SUMMARY),
+			).toBeEmptyDOMElement()
 			expect(
 				screen.getByTestId(MESSAGES_PAGE.BROWSE_TRAVELLERS),
 			).toHaveAttribute('href', PATHS.TRAVELLERS)

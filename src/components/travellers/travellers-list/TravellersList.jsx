@@ -182,6 +182,9 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 	const isPaged = total > TRAVELLERS_LIST_CONFIG.PAGE_SIZE
 	const isPublicEmpty = !isLoggedIn && !loading && !error && !hasTravellers
 	const isRefreshing = loading || isPullRefreshing
+	// Below desktop a pull refreshes the list, so the button shows only where a pull cannot
+	const showRefresh = isDesktop && !isPublicEmpty
+	const showRegister = isLoggedIn && isTravellerKnown && !isTraveller
 
 	const { pullDistance, isPulling, isReady } = usePullToRefresh({
 		targetRef: pullAreaRef,
@@ -212,15 +215,13 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 				{refreshMessage}
 			</div>
 			{!isLoggedIn && <TravellersWelcome />}
-			{/* Refresh and Register wrap together below the heading when the row is too narrow, so neither overflows the page */}
-			<div
-				className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1"
-				data-cy={TEST_IDS.TRAVELLERS_LIST.CONTROLS}>
-				<h1 className="my-0 grow text-title font-bold lg:text-display">
-					{TRAVELLERS_LIST_CONFIG.TITLE}
-				</h1>
-				<div className="ml-auto flex items-center gap-2">
-					{!isPublicEmpty && (
+			{/* The page title is for screen readers only; Refresh and Register sit on their own row, right-aligned */}
+			<h1 className="sr-only">{TRAVELLERS_LIST_CONFIG.TITLE}</h1>
+			{(showRefresh || showRegister) && (
+				<div
+					className="mb-4 flex items-center justify-end gap-2"
+					data-cy={TEST_IDS.TRAVELLERS_LIST.CONTROLS}>
+					{showRefresh && (
 						<BaseButton
 							modeType="flat"
 							ariaLabel={TRAVELLERS_LIST_CONFIG.REFRESH_LABEL}
@@ -231,7 +232,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 							<RefreshIcon />
 						</BaseButton>
 					)}
-					{isLoggedIn && isTravellerKnown && !isTraveller && (
+					{showRegister && (
 						<BaseButton
 							isLink
 							to={PATHS.REGISTER}
@@ -242,7 +243,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 						</BaseButton>
 					)}
 				</div>
-			</div>
+			)}
 			{!loading && error && (
 				<div
 					role="alert"
