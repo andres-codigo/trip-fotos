@@ -4,6 +4,10 @@ export const DATABASE_PATHS = Object.freeze({
 	TRAVELLERS: 'travellers',
 	TRAVELLER: (uid) => `travellers/${uid}`,
 	TRAVELLER_FIELD: (uid, field) => `travellers/${uid}/${field}`,
+	// Owner-only, as a rule cannot hide one field of a record other accounts may read
+	TRAVELLERS_PRIVATE: 'travellerPrivate',
+	TRAVELLER_PRIVATE: (uid) => `travellerPrivate/${uid}`,
+	TRAVELLER_LAST_NAME: (uid) => `travellerPrivate/${uid}/lastName`,
 	PUBLIC_TRIP: (uid) => `publicTrips/${uid}`,
 	PUBLIC_TRIPS: 'publicTrips',
 	USER_CONVERSATIONS: (uid) => `userConversations/${uid}`,

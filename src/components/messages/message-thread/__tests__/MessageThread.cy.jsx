@@ -149,6 +149,39 @@ describe('<MessageThread />', () => {
 		cy.checkA11y()
 	})
 
+	// The Messages page sets newFromId only after the thread has loaded and rendered
+	it('scrolls to the New divider when it arrives after the messages', () => {
+		const messages = makeMessages(20, todayStart - 10 * 60 * 1000)
+		const thread = (newFromId) => (
+			<main className="flex h-[480px] w-[390px] flex-col bg-bg">
+				<MessageThread
+					messages={messages}
+					userId="me"
+					otherName={MOCK_PEOPLE.ANA.FULL_NAME}
+					newFromId={newFromId}
+					label={MESSAGES_CONFIG.THREAD_LABEL(
+						MOCK_PEOPLE.ANA.FULL_NAME,
+					)}
+					className="min-h-0 flex-1"
+				/>
+			</main>
+		)
+		cy.mount(thread(null)).then(({ rerender }) => {
+			cy.get(MESSAGE_THREAD_SELECTORS.ROOT).should(($scroller) => {
+				expect(isAtBottom($scroller[0])).to.equal(true)
+			})
+			cy.then(() => rerender(thread('m5')))
+		})
+
+		cy.get(MESSAGE_THREAD_SELECTORS.NEW_DIVIDER).should(($divider) => {
+			const scroller = Cypress.$(MESSAGE_THREAD_SELECTORS.ROOT)[0]
+			expect(
+				$divider[0].getBoundingClientRect().top -
+					scroller.getBoundingClientRect().top,
+			).to.be.closeTo(0, 2)
+		})
+	})
+
 	// scrollIntoView would also scroll the page and leave the fixed header over the thread
 	it('scrolls only the thread, not the page, to the New divider', () => {
 		cy.mount(
@@ -173,6 +206,24 @@ describe('<MessageThread />', () => {
 			expect($scroller[0].scrollTop).to.be.greaterThan(0)
 		})
 		cy.window().its('scrollY').should('equal', 0)
+	})
+
+	// The bubbles' screen-reader prefixes are absolute, so the thread must clip them where they scroll out of view
+	it('keeps the messages scrolled out of view from stretching the page', () => {
+		mountThread()
+		cy.get(MESSAGE_THREAD_SELECTORS.ROOT).then(($scroller) => {
+			$scroller[0].scrollTop = 0
+		})
+
+		cy.document().should((doc) => {
+			const { documentElement, defaultView } = doc
+			const mainBottom =
+				doc.querySelector('main').getBoundingClientRect().bottom +
+				defaultView.scrollY
+			expect(documentElement.scrollHeight).to.be.at.most(
+				Math.max(Math.ceil(mainBottom), documentElement.clientHeight),
+			)
+		})
 	})
 
 	it('pushes a short thread to the bottom and can scroll a long one to its top', () => {

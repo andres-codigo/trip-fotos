@@ -8,6 +8,7 @@ import {
 } from '@/constants/test'
 import {
 	byNewestTrip,
+	lastInitialOf,
 	PUBLIC_EXCERPT_LIMIT,
 	publicName,
 	toPublicTrip,
@@ -168,9 +169,21 @@ describe('toPublicTrip', () => {
 		])
 	})
 
-	it('keeps a whole character for the initial', () => {
-		expect(toPublicTrip({ lastName: ' Ørsted' }).lastInitial).toBe('Ø')
-		expect(toPublicTrip({ lastName: '𝒜da' }).lastInitial).toBe('𝒜')
+	it.each([
+		[' Ørsted', 'Ø'],
+		['𝒜da', '𝒜'],
+		['okafor', 'O'],
+		['  ', null],
+		[undefined, null],
+	])(
+		'takes the initial of %j as %j, a whole character',
+		(lastName, initial) => {
+			expect(lastInitialOf(lastName)).toBe(initial)
+		},
+	)
+
+	it('keeps the initial of a record that no longer holds the surname', () => {
+		expect(toPublicTrip({ lastInitial: 'O' }).lastInitial).toBe('O')
 	})
 
 	it('leaves out what the record does not have', () => {

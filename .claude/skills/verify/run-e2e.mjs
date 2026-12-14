@@ -100,6 +100,18 @@ export const watchEmulatorLogs = ({ dir, onFatal, interval = 500 }) => {
 	return () => clearInterval(timer)
 }
 
+const CAPTURE_SETTINGS = ['UI_CHECK_LABEL', 'UI_CHECK_WIDTHS', 'UI_CHECK_ONLY']
+
+// A capture setting without UI_CHECK=true and E2E_EMULATORS=true means the run was meant for /ui-check but would run the live smoke spec against the live project
+export const captureEnvError = (env) => {
+	const set = CAPTURE_SETTINGS.filter((name) => env[name])
+	const missing = ['UI_CHECK', 'E2E_EMULATORS'].filter(
+		(name) => env[name] !== 'true',
+	)
+	if (!set.length || !missing.length) return null
+	return `${set.join(', ')} set without ${missing.map((name) => `${name}=true`).join(' and ')}: refusing to run the live smoke spec. Set every variable inline on the command line.`
+}
+
 const isUp = (url) =>
 	new Promise((resolve) => {
 		const client = url.startsWith('https') ? https : http
@@ -136,6 +148,11 @@ const waitForServer = async (url) => {
 }
 
 const main = async () => {
+	const captureError = captureEnvError(process.env)
+	if (captureError) {
+		console.error(captureError)
+		process.exit(1)
+	}
 	// Emulator runs need a build in `emulators` mode, so never reuse whatever is on the port
 	const useEmulators = process.env.E2E_EMULATORS === 'true'
 	// CYPRESS=true makes vite.config.js skip HTTPS and the preview's browser tab, matching CI

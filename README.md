@@ -45,7 +45,7 @@ Worth highlighting:
 
 - **Authentication and account** — email/password sign-up and log-in with Firebase Authentication, a "Did you mean …?" hint for a mistyped common email provider, email verification and a session that lasts until you log out. Account settings shows whether your email is verified, changes the email or password, and deletes the account with its trip, photos and inbox (messages you sent stay with the other traveller).
 - **Verified email to post** — an unverified account can browse, but the database and Storage rules refuse a trip, photos or a message until its email is verified.
-- **Trip registration** — one form for the trip's title, dates, description, cities (a type-ahead search with [Photon](https://photon.komoot.io), OpenStreetMap data), optional trip tags (who with, trip kind, budget), an optional home country and the languages you speak, and photos, added by drag-and-drop or file picker with previews, optional alt text and an optional city for each photo (one of the trip's), put in order (the first is the cover), then compressed and uploaded to Cloud Storage with a progress bar.
+- **Trip registration** — one form for the trip's title, dates, description, cities (a type-ahead search with [Photon](https://photon.komoot.io), OpenStreetMap data, falling back to [Open-Meteo](https://open-meteo.com/), GeoNames data, when Photon is down), optional trip tags (who with, trip kind, budget), an optional home country and the languages you speak, and photos, added by drag-and-drop or file picker with previews, optional alt text and an optional city for each photo (one of the trip's), put in order (the first is the cover), then compressed and uploaded to Cloud Storage with a progress bar.
 - **Public preview** — logged-out visitors browse a summary of every trip; the full trip, every photo and messaging need sign-in.
 - **Travellers** — a card grid with a filter by city and trip tag (each option counts the travellers it would show with the other picks, and greys out at none; on phones it opens in a bottom sheet that a swipe down closes) and paging, refreshed by pulling down on phones and tablets, each card headed by its trip's title with the traveller as a byline and where they are from and the languages they speak, and a details page per traveller with a full-screen, swipeable photo viewer, each photo captioned with its city when the trip has more than one.
 - **Editing your trip** — change any part of your trip, add, remove (with Undo) or reorder photos, or delete your trip (the account stays). Leaving Register or Edit your trip with unsaved changes asks before discarding them.
@@ -63,12 +63,12 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
+- Steadier city search: when its usual service is down, Register and Edit trip search a second one, and the same city is never added to a trip twice
+- Tidier Travellers on a computer: when there is no Register button, Refresh sits at the end of the filter row instead of on a row of its own
+- Less clutter on Travellers and Messages: no page title repeating the nav, the unread count leads Messages, and on phones and tablets a pull refreshes Travellers in place of a Refresh button
+- Tidier long threads: a thread with new messages opens at the "New" divider with the newest message in full, the Messages page no longer scrolls past its footer, and "Try again" on an unsent message stays on one line
+- More private names: other travellers show as first name and surname initial ("Amara O.") when you are signed in too, and only you can read your own surname
 - Steadier photo viewer: when you swipe between photos, the counter, caption and city change with the photo instead of a moment after it
-- Consistent sign-out: Log out always lands on a plain login page and logging back in goes to Travellers, while a session that ends on its own keeps a public page open, signed out
-- Lighter trip cards and forms: Travellers cards show where each traveller is from and the languages they speak, the "You" tag is plain text, picked cities and languages are smaller chips, the extra trip details open from a "More details" link, and your own trip opened from My trip drops its back link
-- Smoother after updates: a page left open across a release reloads onto the new version instead of showing an error, content no longer lands under the header on phones, and Delete my trip says what it deletes
-- Filter counts and swipe to close: each filter option counts the travellers it would show with your other picks and greys out at none, bottom sheets close with a swipe down, and the header has a visible edge
-- Faster first load: the travellers list no longer waits on the App Check check, a returning signed-in visit shows the saved list at once while it refreshes, and photo upload code loads only when you upload or delete, so the first screen appears sooner
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
@@ -96,7 +96,7 @@ This project uses the following technologies:
 - [Firebase Authentication](https://firebase.google.com/docs/auth) for managing sign-in credentials.
 - [Firebase Cloud Storage](https://firebase.google.com/docs/storage) for storing uploaded traveller images.
 - [Firebase App Check](https://firebase.google.com/docs/app-check) with reCAPTCHA Enterprise, so only the app reaches the database and Storage.
-- [Photon](https://photon.komoot.io) (OpenStreetMap data) for the city search.
+- [Photon](https://photon.komoot.io) (OpenStreetMap data) for the city search, with [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) (GeoNames data) as the fallback.
 - [Vercel](https://vercel.com/) for hosting, with cookieless Web Analytics and Speed Insights.
 
 <a id="quick-start"></a>
@@ -180,7 +180,10 @@ npm run firebase:rules
 # Start the Firebase emulators (Auth, Realtime Database, Storage) with the real rules
 npm run emulators
 
-# Reset the running emulators to the deterministic seed data (refuses to run without the emulator host variables)
+# Reset the running emulators to the deterministic seed data, in a second terminal; it refuses to run without the emulator hosts
+export FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+export FIREBASE_DATABASE_EMULATOR_HOST=127.0.0.1:9000
+export FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199
 npm run emulators:seed
 
 # Delete an account and its data on request, as Delete account does (see Setup > Service-account key)
@@ -220,7 +223,7 @@ npm run photos:cache-control [-- --write]
     - **Realtime Database**
         - Copy the database URL and add it to your `.env` file under `VITE_BACKEND_BASE_URL`.
         - Rules live in [`database.rules.json`](firebase/database.rules.json) and are deployed with `npm run firebase:rules` (see [Firebase Security Rules](#firebase-security-rules)).
-          Travellers can only change their own record, and it holds only the fields the app writes, within the form's limits (names up to 50 characters, a title up to 60, a description up to 2,500, 1 to 10 cities, up to 12 photos). Only the two members can read a conversation; a message of up to 1,000 characters is accepted only from a signed-in traveller writing as themselves (`senderId`) with the server's time, at most one every 10 seconds (`messageSentAt`), together with both members' summaries in the same update, and is never edited. Each traveller alone sets their own `readAt` and `clearedAt`. The older `/messages` inboxes can only be read or deleted until the migration removes them.
+          Travellers can only change their own record, and it holds only the fields the app writes, within the form's limits (names up to 50 characters, a title up to 60, a description up to 2,500, 1 to 10 cities, up to 12 photos). A traveller's surname sits in `/travellerPrivate`, which only they can read; the record keeps its initial. Only the two members can read a conversation; a message of up to 1,000 characters is accepted only from a signed-in traveller writing as themselves (`senderId`) with the server's time, at most one every 10 seconds (`messageSentAt`), together with both members' summaries in the same update, and is never edited. Each traveller alone sets their own `readAt` and `clearedAt`. The older `/messages` inboxes can only be read or deleted until the migration removes them.
 
     - **Authentication**
         - Go to "Sign-in Method" and enable **Email/Password**. Ensure **Email link (passwordless sign-in)** is NOT enabled.
@@ -256,12 +259,20 @@ The Auth, Realtime Database and Storage emulators run locally against the same r
 
 ```bash
 npm run emulators                 # Auth 9099, Database 9000, Storage 9199, UI http://127.0.0.1:4000
-npm run dev -- --mode emulators   # in a second terminal: the app against them
+
+# In a second terminal: load the seed data, then start the app against the emulators
+export FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+export FIREBASE_DATABASE_EMULATOR_HOST=127.0.0.1:9000
+export FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199
+npm run emulators:seed
+npm run dev -- --mode emulators
 ```
+
+Run them on Node 24, as the dev container does: the emulator tools refuse a newer Node. Log in as `standard@example.com` (no trip yet), `one@example.com` or `two@example.com` (travellers), all with the password `seed-password-1`.
 
 `--mode emulators` loads [`.env.emulators`](.env.emulators), which sets `VITE_USE_FIREBASE_EMULATORS` (the dev server, or a build made with `--mode emulators` as the E2E runner does; a Vercel build ignores it) and `VITE_DATABASE_NAMESPACE`. The namespace is added to every Realtime Database request as `?ns=`, because the emulator serves a request without one from a namespace that has no rules. **Never set either variable in Vercel.**
 
-`npm run emulators:seed` clears the emulators and loads a fixed data set: a standard user (not a traveller), two travellers (one with four photos and all eight badge tones, one with none) and conversations for the first traveller (an unread two-sided thread with the second traveller, a read one from a former traveller, and an older email-only message). Run it through `firebase emulators:exec` so the host variables are set; it refuses to run without them, so it can never write to the live project. The accounts are listed in [`scripts/seed-emulators.mjs`](scripts/seed-emulators.mjs), and `cy.task('seedEmulators')` re-seeds from a spec.
+`npm run emulators:seed` clears the emulators and loads a fixed data set: a standard user (not a traveller), two travellers (one with four photos and all eight badge tones, one with none) and conversations for the first traveller (a two-sided thread with the second traveller, long enough to scroll on a phone and read up to its last two messages, a read one from a former traveller, and an older email-only message). Run it through `firebase emulators:exec` so the host variables are set; it refuses to run without them, so it can never write to the live project. The accounts are listed in [`scripts/seed-emulators.mjs`](scripts/seed-emulators.mjs), and `cy.task('seedEmulators')` re-seeds from a spec.
 
 <a id="service-account-key"></a>
 
@@ -282,7 +293,7 @@ npm run account:delete -- someone@example.com --write
 
 #### Public trips
 
-Logged-out visitors read `/publicTrips`, a summary of each trip (first name and last initial, the trip's title, the first 200 characters of the description, cities, trip dates and the first three photos); the full `/travellers` records need sign-in. The app writes both in one update, so they stay in step. To build the summaries for trips saved before they existed, or to rebuild them, run the backfill with the [service-account key](#service-account-key). It only counts until you add `--write`, and it runs before `npm run firebase:rules` deploys the rule that closes `/travellers`. When the summary's fields change, deploy the rules that accept the new shape first, then rerun the backfill, then deploy the app:
+Logged-out visitors read `/publicTrips`, a summary of each trip (first name and last initial, the trip's title, the first 200 characters of the description, cities, trip dates and the first three photos); the full `/travellers` records need sign-in, and show other travellers by first name and last initial too. The app writes both in one update, so they stay in step. To build the summaries for trips saved before they existed, or to rebuild them, run the backfill with the [service-account key](#service-account-key). It only counts until you add `--write`, and it runs before `npm run firebase:rules` deploys the rule that closes `/travellers`. When the summary's fields change, deploy the rules that accept the new shape first, then rerun the backfill, then deploy the app:
 
 ```bash
 npm run public-trips:backfill
@@ -427,7 +438,7 @@ The app deploys to [Vercel](https://vercel.com/) from the GitHub repository, wit
 `vercel.json` controls how the production deployment responds:
 
 - **Route allow-list** — only the app's known routes (`/authentication`, `/auth/action`, `/travellers`, `/travellers/:id`, `/travellers/:id/contact` (redirects to the thread), `/travellers/:id/edit`, `/register`, `/messages`, `/messages/:conversationId`, `/account`, `/privacy`, `/404`) are rewritten to the single-page app. Any other path falls through to `public/404.html` with a real `404` status, so crawlers do not see soft 404s. **When you add a route to `PATHS`, add it to the `rewrites` source in `vercel.json` too**, or it will 404 on a hard refresh in production.
-- **Security headers** — `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` are set on every response. An enforced `Content-Security-Policy` limits scripts to the site itself and network requests to Firebase and the Photon city search. If you add a new third-party service (a CDN, an analytics provider or another Firebase product), add its origin to the matching directive in `vercel.json`, or the browser will block it. To trial a change safely, rename the header to `Content-Security-Policy-Report-Only` on a preview: violations are then logged to the console without blocking.
+- **Security headers** — `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` are set on every response. An enforced `Content-Security-Policy` limits scripts to the site itself and network requests to Firebase and the Photon and Open-Meteo city search. If you add a new third-party service (a CDN, an analytics provider or another Firebase product), add its origin to the matching directive in `vercel.json`, or the browser will block it. To trial a change safely, rename the header to `Content-Security-Policy-Report-Only` on a preview: violations are then logged to the console without blocking.
 - **Caching** — fingerprinted build output in `/assets/` is cached for a year as `immutable`; fonts are cached for a week.
 
 `public/` also holds `robots.txt`, `sitemap.xml`, `llms.txt`, `site.webmanifest` and `.well-known/security.txt`. These contain the production URL, so update them if the domain changes. `security.txt` has an `Expires` date that must be renewed before it passes.

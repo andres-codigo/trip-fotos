@@ -6,7 +6,7 @@ import {
 	TRIP_DATES_CONFIG,
 } from '@/constants/travellers'
 
-import { getCityId } from '@/utils/formatCity'
+import { formatCity, getCityId } from '@/utils/formatCity'
 import { getProfileValues } from '@/utils/travellerProfile'
 import { getTripTagValues } from '@/utils/tripTags'
 import { getTripLength, parseIsoDate, toIsoDate } from '@/utils/tripDates'
@@ -43,6 +43,25 @@ const validateTripEnd = (tripEnd, tripStart, today) => {
 }
 
 const field = (value) => ({ value, message: '', isValid: true })
+
+const sameText = (a = '', b = '') =>
+	a.localeCompare(b, 'en-GB', { sensitivity: 'base' }) === 0
+
+// Photon and Open-Meteo give the same city different ids, so a city also matches by name and country; an empty region matches any
+const isSameCity = (existing, city) => {
+	if (getCityId(existing) === city.id) return true
+	// A legacy city is only an id, so it matches by its label ("Tokyo, Japan")
+	if (typeof existing === 'string') {
+		return sameText(formatCity(existing), formatCity(city))
+	}
+	return (
+		sameText(existing.city, city.city) &&
+		sameText(existing.country, city.country) &&
+		(!existing.region ||
+			!city.region ||
+			sameText(existing.region, city.region))
+	)
+}
 
 const useTravellerRegistration = (initialTraveller = null) => {
 	const {
@@ -225,7 +244,7 @@ const useTravellerRegistration = (initialTraveller = null) => {
 
 	const handleCityAdd = (city) => {
 		updateCities((cities) =>
-			cities.some((existing) => getCityId(existing) === city.id)
+			cities.some((existing) => isSameCity(existing, city))
 				? cities
 				: [...cities, city],
 		)

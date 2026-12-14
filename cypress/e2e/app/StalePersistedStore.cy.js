@@ -17,7 +17,7 @@ const STALE_NAME = 'Stale Traveller'
 const STALE_TRAVELLER = {
 	id: STALE_ID,
 	firstName: 'Stale',
-	lastName: 'Traveller',
+	lastInitial: 'T',
 	title: 'Left behind',
 	tripDescription: 'Left behind in localStorage',
 	daysInCity: '3',
@@ -60,7 +60,7 @@ describe('Stale persisted store', () => {
 		cy.wait('@travellers', { timeout: REQUEST_TIMEOUT })
 		cy.get(PAGE_SELECTORS.TRAVELLERS_MAIN_CONTAINER).should('exist')
 		cy.get(TRAVELLERS_LIST_SELECTORS.LOADING).should('not.exist')
-		cy.contains(STALE_NAME).should('not.exist')
+		cy.contains(STALE_TRAVELLER.title).should('not.exist')
 	})
 
 	it('does not show a stale traveller name on the account button', () => {
@@ -86,7 +86,7 @@ describe('Stale persisted store', () => {
 		cy.get(TRAVELLER_DETAIL_SELECTORS.NOT_FOUND, {
 			timeout: REQUEST_TIMEOUT,
 		}).should('be.visible')
-		cy.contains(STALE_NAME).should('not.exist')
+		cy.contains(STALE_TRAVELLER.title).should('not.exist')
 
 		cy.window().should((win) => {
 			const persisted = JSON.parse(

@@ -35,8 +35,8 @@ const THREAD_URL = `**/${DATABASE_PATHS.CONVERSATION_MESSAGES('*')}.json*`
 const ME = () => TEST_USERS.TRAVELLER.ID
 const OTHER = () => TEST_USERS.OTHER_TRAVELLER.ID
 const CID = () => conversationId(ME(), OTHER())
-const ME_NAME = MOCK_USER.FULL_NAME
-const OTHER_NAME = MOCK_OTHER_USER.FULL_NAME
+const ME_NAME = MOCK_USER.PUBLIC_NAME
+const OTHER_NAME = MOCK_OTHER_USER.PUBLIC_NAME
 const REPLY = 'Walk up and take the tram down.'
 const ANSWER = 'Will do, thanks!'
 
@@ -53,7 +53,7 @@ const openOtherThread = (length = MOCK_THREADS.TWO_SIDED.length) => {
 	cy.get(MESSAGE_BUBBLE_SELECTORS.ROOT).should('have.length', length)
 }
 
-// Signs in as the seeded traveller: an unread two-sided thread with the other traveller, a read one from a former traveller, and one email-only message
+// Signs in as the seeded traveller: a two-sided thread with its last messages unread with the other traveller, a read one from a former traveller, and one email-only message
 describe('Logged in > Messages page', () => {
 	beforeEach(() => {
 		cy.resetEmulators()

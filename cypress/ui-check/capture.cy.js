@@ -10,7 +10,12 @@
 //   UI_CHECK_ONLY    comma-separated parts of capture ids or titles to run (for
 //                    example `city-filter`); cypress/impact.js names each capture.
 //                    It keeps the label's other captures and retakes its own
-import { API_DATABASE, DATABASE_PATHS } from '../../src/constants/api'
+import {
+	API_DATABASE,
+	CITY_SEARCH,
+	CITY_SEARCH_FALLBACK,
+	DATABASE_PATHS,
+} from '../../src/constants/api'
 import { MOCK_THREADS } from '../../src/constants/test/mock-data/mock-messages'
 import { conversationId } from '../../src/utils/conversationId'
 import {
@@ -114,6 +119,7 @@ import {
 	MOCK_NEW_YEAR_TRIP_DATES,
 	MOCK_LEGACY_CITIES,
 	MOCK_PHOTO_ALTS,
+	MOCK_OPEN_METEO_TOKYO_RESPONSE,
 } from '../../src/constants/test/mock-data/mock-travellers'
 import {
 	MOCK_PEOPLE,
@@ -299,6 +305,49 @@ const navigateInApp = (path) =>
 const interceptOnce = (method, url, response) =>
 	cy.intercept({ method, url, times: 1 }, response)
 
+// Photon refuses, so the city search falls back to Open-Meteo, which answers with the given response
+const failPhoton = (fallbackResponse) => {
+	cy.intercept(
+		{ method: 'GET', hostname: new URL(CITY_SEARCH.URL).hostname },
+		{ statusCode: 503 },
+	).as('photon')
+	cy.intercept(
+		{ method: 'GET', hostname: new URL(CITY_SEARCH_FALLBACK.URL).hostname },
+		fallbackResponse,
+	).as('openMeteo')
+}
+
+// The fallback's results, the city picked from them, then both services failing
+const captureCityFallback = (path, name) =>
+	eachWidth((width) => {
+		visit(path)
+		failPhoton({ statusCode: 200, body: MOCK_OPEN_METEO_TOKYO_RESPONSE })
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.CITY_SEARCH)
+			.find(COMBOBOX_SELECTORS.INPUT)
+			.type('tok')
+		cy.wait(['@photon', '@openMeteo'])
+		cy.get(COMBOBOX_SELECTORS.OPTION).should('have.length', 1)
+		assertSettled()
+		freezeAnimation()
+		shot(`${name}-results-${width}`)
+
+		cy.get(COMBOBOX_SELECTORS.OPTION).first().click()
+		cy.contains(
+			TRAVELLER_REGISTRATION_FORM_SELECTORS.SELECTED_CITY,
+			MOCK_OPEN_METEO_TOKYO_RESPONSE.results[0].name,
+		).should('be.visible')
+		shot(`${name}-picked-${width}`)
+
+		failPhoton({ statusCode: 503 })
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.CITY_SEARCH)
+			.find(COMBOBOX_SELECTORS.INPUT)
+			.clear()
+			.type('osa')
+		cy.wait(['@photon', '@openMeteo'])
+		cy.contains(GLOBAL.CITY_SEARCH_TEXT.ERROR).should('be.visible')
+		shot(`${name}-error-${width}`)
+	})
+
 // Freezes CSS animation (the spinner and the progress bar's fill too) and the text caret so a capture is never a random frame
 const freezeAnimation = () => {
 	cy.document().then((doc) => {
@@ -453,17 +502,22 @@ const OTHER_CID = conversationId(ME, OTHER)
 const UNKNOWN_ID = 'capture-unknown-traveller'
 const UNKNOWN_CID = conversationId(ME, UNKNOWN_ID)
 const threadPath = (cid) => `${PATHS.MESSAGES}/${cid}`
-const OTHER_NAME = MOCK_OTHER_USER.FULL_NAME
+const OTHER_NAME = MOCK_OTHER_USER.PUBLIC_NAME
 // Messages is a list beside the open thread from 1024px; below it, the list and the thread are separate screens
 const isSplit = (width) => width >= GLOBAL.BREAKPOINT.TABLET
 
-// Opening a thread marks it read, so each width puts the unread state back first
+// Opening a thread marks it read, so each width puts the seed's read point back first
+const SEED_READ_AT =
+	NOW -
+	MOCK_THREADS.TWO_SIDED.find(
+		({ id }) => id === MOCK_THREADS.TWO_SIDED_READ_THROUGH,
+	).ago
 const markUnread = () =>
 	cy.request({
 		method: 'PATCH',
 		url: emulatorDatabase(DATABASE_PATHS.USER_CONVERSATION(ME, OTHER_CID)),
 		headers: OWNER,
-		body: { readAt: null },
+		body: { readAt: SEED_READ_AT },
 	})
 
 const openThread = (cid) => {
@@ -937,9 +991,12 @@ describe(`UI check capture (${LABEL})`, () => {
 						url: emulatorDatabase(''),
 						headers: OWNER,
 						body: {
+							[DATABASE_PATHS.TRAVELLER_PRIVATE(localId)]: {
+								lastName: MOCK_PEOPLE.AMARA.LAST_NAME,
+							},
 							[DATABASE_PATHS.TRAVELLER(localId)]: {
 								firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
-								lastName: MOCK_PEOPLE.AMARA.LAST_NAME,
+								lastInitial: MOCK_PEOPLE.AMARA.LAST_NAME[0],
 								title: 'Tiles and trams in Lisbon',
 								tripDescription:
 									'Three days of tiles and trams.',
@@ -1763,10 +1820,8 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(TRAVELLERS_LIST_SELECTORS.SKELETON_LIST).should(
 					'be.visible',
 				)
-				// The route fallback has the same skeletons; the disabled Refresh is the page's own, so its load has started and taken the held reply
-				cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON).should(
-					'be.disabled',
-				)
+				// The route fallback has the same skeletons; the pull area is the page's own, so its load has started and taken the held reply
+				cy.get(TRAVELLERS_LIST_SELECTORS.PULL_AREA).should('exist')
 				cy.get(welcomeLine).should('be.visible')
 				freezeAnimation()
 				shot(`public-travellers-loading-${width}`)
@@ -1890,7 +1945,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				headers: { Authorization: EMULATOR_OWNER_AUTH },
 				body: {
 					firstName: 'Broken',
-					lastName: 'Image',
+					lastInitial: 'I',
 					title: 'New Year in Oslo',
 					tripDescription:
 						'A traveller whose photo URL is unreachable.',
@@ -1961,7 +2016,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					headers: { Authorization: EMULATOR_OWNER_AUTH },
 					body: {
 						firstName: `Many${index}`,
-						lastName: 'Cities',
+						lastInitial: 'C',
 						title: 'Two days away',
 						tripDescription: 'Seeded for the city filter.',
 						daysInCity: 2,
@@ -2125,7 +2180,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				headers: { Authorization: EMULATOR_OWNER_AUTH },
 				body: {
 					firstName: 'Photo',
-					lastName: 'States',
+					lastInitial: 'S',
 					title: 'A day in Lisbon',
 					tripDescription:
 						'Thumbnails, a legacy photo, a failing thumbnail and a slow photo.',
@@ -2193,7 +2248,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					})
 				})
 
-			const listItem = `${TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM}:has([data-cy]:contains("Photo States"))`
+			const listItem = `${TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM}:has([data-cy]:contains("Photo S."))`
 			const thumbnailList = (thumbnailSize) => {
 				const pick = (photo) =>
 					photo.thumbnails.find(
@@ -2416,7 +2471,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		})
 
 		capture('travellers-loading', () => {
-			// Held open so the skeleton cards, and the disabled Refresh and Register, stay on screen
+			// Held open so the skeleton cards, and the disabled Refresh (desktop) and Register, stay on screen
 			cy.intercept(
 				'GET',
 				`**/${DATABASE_PATHS.TRAVELLERS}.json*`,
@@ -2432,9 +2487,13 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(TRAVELLERS_LIST_SELECTORS.SKELETON_LIST).should(
 					'be.visible',
 				)
-				cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON).should(
-					'be.disabled',
-				)
+				cy.get(TRAVELLERS_LIST_SELECTORS.PULL_AREA).should('exist')
+				// Refresh is a button only above the tablet breakpoint, where no pull refreshes the list
+				if (width > GLOBAL.BREAKPOINT.TABLET) {
+					cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON).should(
+						'be.disabled',
+					)
+				}
 				cy.get(TRAVELLERS_LIST_SELECTORS.REGISTER_LINK).should(
 					'have.attr',
 					'aria-disabled',
@@ -2455,8 +2514,8 @@ describe(`UI check capture (${LABEL})`, () => {
 							`ui-check-paged-${String(index).padStart(2, '0')}`,
 							{
 								...records[index % records.length],
-								firstName: 'Paged',
-								lastName: `Traveller ${index + 1}`,
+								firstName: `Paged ${index + 1}`,
+								lastInitial: 'T',
 							},
 						]),
 					)
@@ -2556,6 +2615,20 @@ describe(`UI check capture (${LABEL})`, () => {
 			})
 		})
 
+		const STRIP = PULL_TO_REFRESH_INDICATOR_SELECTORS.ROOT
+		// The gesture starts only with the page at the top, and Cypress would scroll the area under the header first
+		const touchAt = (type, clientY) =>
+			cy.get(TRAVELLERS_LIST_SELECTORS.PULL_AREA).trigger(type, {
+				touches: [{ clientX: 100, clientY }],
+				changedTouches: [{ clientX: 100, clientY }],
+				scrollBehavior: false,
+			})
+		const pullTo = (clientY) => {
+			cy.scrollTo(0, 0)
+			touchAt('touchstart', 0)
+			touchAt('touchmove', clientY)
+		}
+
 		capture('travellers-refresh-error', () => {
 			eachWidth((width) => {
 				visit(PATHS.TRAVELLERS)
@@ -2565,7 +2638,13 @@ describe(`UI check capture (${LABEL})`, () => {
 					statusCode: 500,
 					body: {},
 				}).as('failedRefresh')
-				cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON).click()
+				// Up to the tablet breakpoint a pull refreshes the list, which has no Refresh button there
+				if (width > GLOBAL.BREAKPOINT.TABLET) {
+					cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON).click()
+				} else {
+					pullTo(200)
+					touchAt('touchend', 200)
+				}
 				cy.wait('@failedRefresh')
 				cy.get(TRAVELLERS_LIST_SELECTORS.LOAD_ERROR).should(
 					'be.visible',
@@ -2577,20 +2656,6 @@ describe(`UI check capture (${LABEL})`, () => {
 		})
 
 		capture('travellers-pull-refresh', () => {
-			const PULL_AREA = TRAVELLERS_LIST_SELECTORS.PULL_AREA
-			const STRIP = PULL_TO_REFRESH_INDICATOR_SELECTORS.ROOT
-			// The gesture starts only with the page at the top, and Cypress would scroll the area under the header first
-			const touchAt = (type, clientY) =>
-				cy.get(PULL_AREA).trigger(type, {
-					touches: [{ clientX: 100, clientY }],
-					changedTouches: [{ clientX: 100, clientY }],
-					scrollBehavior: false,
-				})
-			const pullTo = (clientY) => {
-				cy.scrollTo(0, 0)
-				touchAt('touchstart', 0)
-				touchAt('touchmove', clientY)
-			}
 			eachWidth((width) => {
 				visit(PATHS.TRAVELLERS)
 				cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should('exist')
@@ -2818,6 +2883,10 @@ describe(`UI check capture (${LABEL})`, () => {
 				freezeAnimation()
 				shot(`register-photo-city-${width}`)
 			})
+		})
+
+		capture('register-city-fallback', () => {
+			captureCityFallback(PATHS.REGISTER, 'register-city-fallback')
 		})
 
 		capture('register-profile', () => {
@@ -3603,6 +3672,10 @@ describe(`UI check capture (${LABEL})`, () => {
 			})
 		})
 
+		capture('edit-city-fallback', () => {
+			captureCityFallback(editTripPath, 'edit-city-fallback')
+		})
+
 		capture('own-trip', () => {
 			eachWidth((width) => {
 				visit(ownTripPath)
@@ -4016,8 +4089,9 @@ describe(`UI check capture (${LABEL})`, () => {
 				),
 				headers: OWNER,
 				body: {
-					firstName: 'María Fernanda',
-					lastName: 'Castellanos-Whitfield de la Torre',
+					// Other travellers' surnames show only as an initial, so the long name is a first name near its limit
+					firstName: 'María Fernanda Castellanos-Whitfield de la',
+					lastInitial: 'T',
 					title: 'Slow trains and long lunches across the whole of Patagonia',
 				},
 			})
@@ -4025,7 +4099,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				visit(ownTripPath)
 				cy.get(TRAVELLER_DETAIL_SELECTORS.NAME).should(
 					'contain.text',
-					'Castellanos-Whitfield',
+					'Castellanos-Whitfield de la T.',
 				)
 				assertSettled()
 				freezeAnimation()
@@ -4264,7 +4338,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					headers: { Authorization: EMULATOR_OWNER_AUTH },
 					body: {
 						firstName: `Few${index}`,
-						lastName: 'Cities',
+						lastInitial: 'C',
 						title: 'Two days away',
 						tripDescription: 'Seeded for the short city filter.',
 						daysInCity: 2,

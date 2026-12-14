@@ -71,7 +71,7 @@ describe('Verified email rules', () => {
 		cy.window().then((win) => callback(sdkSessionOf(win)))
 	const trip = {
 		firstName: 'Rules',
-		lastName: 'Test',
+		lastInitial: 'T',
 		title: 'Rules test',
 		tripDescription: 'Checking the verified email rules.',
 		cities: [MOCK_LEGACY_CITIES.TOKYO.id],

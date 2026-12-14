@@ -3,6 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import {
+	captureEnvError,
 	cypressArgs,
 	fatalLine,
 	serverSteps,
@@ -171,4 +172,33 @@ describe('watchEmulatorLogs', () => {
 
 		expect(reported).toBe(null)
 	})
+})
+
+describe('captureEnvError', () => {
+	it('allows a run with no capture settings', () =>
+		expect(captureEnvError({})).toBeNull())
+
+	it('allows a full capture run', () =>
+		expect(
+			captureEnvError({
+				UI_CHECK: 'true',
+				E2E_EMULATORS: 'true',
+				UI_CHECK_LABEL: 'branch',
+				UI_CHECK_ONLY: 'home',
+			}),
+		).toBeNull())
+
+	it.each([
+		[{ UI_CHECK_LABEL: 'branch' }, /UI_CHECK=true and E2E_EMULATORS=true/],
+		[
+			{ UI_CHECK_ONLY: 'home', UI_CHECK: 'true' },
+			/without E2E_EMULATORS=true/,
+		],
+		[
+			{ UI_CHECK_WIDTHS: '390', E2E_EMULATORS: 'true' },
+			/without UI_CHECK=true:/,
+		],
+	])('refuses a half-set capture run %o', (env, message) =>
+		expect(captureEnvError(env)).toMatch(message),
+	)
 })

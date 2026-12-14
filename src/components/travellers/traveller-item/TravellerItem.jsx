@@ -12,6 +12,7 @@ import { conversationId } from '@/utils/conversationId'
 import { toPhotoCityNames } from '@/utils/tripPhotos'
 import { formatProfileLine } from '@/utils/travellerProfile'
 import { getTripTags } from '@/utils/tripTags'
+import { publicName } from '@/utils/publicTrip'
 
 import { selectUserId } from '@/store/slices/authenticationSlice'
 import { selectIsTraveller } from '@/store/slices/travellersSlice'
@@ -30,7 +31,7 @@ const shortenTripDescription = (tripDescription = '') =>
 const TravellerItem = ({
 	id,
 	firstName,
-	lastName,
+	lastInitial,
 	title,
 	tripDescription,
 	tripStart,
@@ -50,7 +51,7 @@ const TravellerItem = ({
 	const userId = useSelector(selectUserId)
 	const isTraveller = useSelector(selectIsTraveller)
 
-	const fullName = `${firstName} ${lastName}`
+	const name = publicName({ firstName, lastInitial })
 	const detailsLink = `${PATHS.TRAVELLERS}/${id}`
 	const photosLink = `${detailsLink}#${TRAVELLER_ITEM_CONFIG.PHOTOS_ANCHOR}`
 	const editLink = `${detailsLink}${TRAVELLER_ITEM_CONFIG.EDIT_PATH_SEGMENT}`
@@ -79,7 +80,7 @@ const TravellerItem = ({
 			data-own={isOwnRecord}
 			data-cy={TRAVELLER_ITEM.ROOT}>
 			<TravellerCardHead
-				name={fullName}
+				name={name}
 				title={title}
 				isOwn={isOwnRecord}
 				tripStart={tripStart}
@@ -125,7 +126,7 @@ const TravellerItem = ({
 						data-cy={TRAVELLER_ITEM.IMAGES_LIST}>
 						<ImageGallery
 							title={title}
-							name={fullName}
+							name={name}
 							dimensions={fileDimensions}
 							thumbnails={fileThumbnails}
 							alts={fileAlts}
@@ -207,7 +208,7 @@ const TravellerItem = ({
 TravellerItem.propTypes = {
 	id: PropTypes.string.isRequired,
 	firstName: PropTypes.string,
-	lastName: PropTypes.string,
+	lastInitial: PropTypes.string,
 	title: PropTypes.string.isRequired,
 	tripDescription: PropTypes.string,
 	tripStart: PropTypes.string,

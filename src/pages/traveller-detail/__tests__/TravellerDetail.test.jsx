@@ -41,7 +41,7 @@ import travellersReducer from '@/store/slices/travellersSlice'
 
 const traveller = {
 	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
-	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	lastInitial: 'L',
 	title: MOCK_TRIP_TEXT.TITLE,
 	tripDescription: 'a'.repeat(300),
 	tripStart: MOCK_NEW_YEAR_TRIP_DATES.START,
@@ -144,7 +144,7 @@ describe('<TravellerDetail />', () => {
 		const { unmount } = renderPage({ userId: 'abc' })
 		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
 		expect(screen.getByTestId(TRAVELLER_DETAIL.NAME)).toHaveTextContent(
-			new RegExp(`^${MOCK_PEOPLE.ADA.FULL_NAME}You$`),
+			new RegExp(`^${MOCK_PEOPLE.ADA.PUBLIC_NAME}You$`),
 		)
 		unmount()
 
@@ -167,7 +167,7 @@ describe('<TravellerDetail />', () => {
 			`${MOCK_TRIP_TEXT.TITLE} · ${GLOBAL.SITE_NAME}`,
 		)
 		expect(screen.getByTestId(TRAVELLER_DETAIL.NAME)).toHaveTextContent(
-			new RegExp(`^${MOCK_PEOPLE.ADA.FULL_NAME}$`),
+			new RegExp(`^${MOCK_PEOPLE.ADA.PUBLIC_NAME}$`),
 		)
 		expect(
 			screen.getByTestId(TRAVELLER_DETAIL.TRIP_DESCRIPTION).textContent,
@@ -283,7 +283,7 @@ describe('<TravellerDetail />', () => {
 		expect(tiles[1]).toHaveAttribute('alt', 'Shibuya crossing at night')
 		expect(tiles[0]).toHaveAttribute(
 			'alt',
-			GLOBAL.IMAGE_ALT(MOCK_PEOPLE.ADA.FULL_NAME),
+			GLOBAL.IMAGE_ALT(MOCK_PEOPLE.ADA.PUBLIC_NAME),
 		)
 	})
 

@@ -10,6 +10,7 @@ import {
 	SEED_USERS,
 	assertEmulatorsOnly,
 	buildConversations,
+	buildTravellerPrivate,
 	buildTravellers,
 	extraUids,
 	needsFullSeed,
@@ -50,6 +51,14 @@ describe('seed-emulators', () => {
 			travellers[SEED_USERS.TRAVELLER_ONE.uid],
 			travellers[SEED_USERS.TRAVELLER_TWO.uid],
 		]
+
+		it('keeps each surname in the owner-only node, with only its initial on the record', () => {
+			const surnames = buildTravellerPrivate()
+			Object.entries(travellers).forEach(([uid, traveller]) => {
+				expect(traveller).not.toHaveProperty('lastName')
+				expect(traveller.lastInitial).toBe(surnames[uid].lastName[0])
+			})
+		})
 
 		it('has one traveller with several photos and one with none', () => {
 			expect(withPhotos.files.length).toBeGreaterThan(1)
@@ -146,6 +155,13 @@ describe('seed-emulators', () => {
 				two,
 				one,
 				two,
+				one,
+				one,
+				two,
+				one,
+				two,
+				two,
+				two,
 			])
 			messages.forEach((message) =>
 				expect(Object.keys(message).sort()).toEqual([
@@ -164,11 +180,15 @@ describe('seed-emulators', () => {
 			)
 		})
 
-		it('leaves the thread unread for the first traveller, whom the second wrote to last', () => {
+		it('leaves the last messages unread for the first traveller, whom the second wrote to last', () => {
 			const entry = userConversations[one][twoSidedId]
+			const readThrough = MOCK_THREADS.TWO_SIDED.find(
+				({ id }) => id === MOCK_THREADS.TWO_SIDED_READ_THROUGH,
+			)
 
 			expect(entry.lastSenderId).toBe(two)
-			expect(entry.readAt).toBeUndefined()
+			expect(entry.readAt).toBe(now - readThrough.ago)
+			expect(entry.lastAt).toBeGreaterThan(entry.readAt)
 			expect(userConversations[two][twoSidedId].otherId).toBe(one)
 		})
 

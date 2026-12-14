@@ -49,6 +49,21 @@ export const CITY_SEARCH = Object.freeze({
 	ATTRIBUTION_URL: 'https://www.openstreetmap.org/copyright',
 })
 
+// Open-Meteo Geocoding (GeoNames data, CC BY 4.0), tried when Photon fails
+export const CITY_SEARCH_FALLBACK = Object.freeze({
+	URL: 'https://geocoding-api.open-meteo.com/v1/search',
+	// More than CITY_SEARCH.LIMIT, as places that are not towns or cities are dropped
+	COUNT: 20,
+	FORMAT: 'json',
+	// GeoNames feature codes for populated places (PPL, PPLA, PPLC…)
+	FEATURE_CODE_PREFIX: 'PPL',
+	// Keeps GeoNames ids apart from Photon's OpenStreetMap ids
+	ID_PREFIX: 'om:',
+	PROVIDER_URL: 'https://open-meteo.com/',
+	DATA_URL: 'https://www.geonames.org/',
+	LICENCE_URL: 'https://creativecommons.org/licenses/by/4.0/',
+})
+
 // Google requires these links wherever the reCAPTCHA badge is hidden
 export const RECAPTCHA = Object.freeze({
 	PRIVACY_URL: 'https://policies.google.com/privacy',

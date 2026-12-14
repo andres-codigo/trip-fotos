@@ -35,6 +35,7 @@ describe('deleteAccountData', () => {
 				'update',
 				{
 					'travellers/u1': null,
+					'travellerPrivate/u1': null,
 					'publicTrips/u1': null,
 					'userConversations/u1': null,
 					'legacyMessages/u1': null,

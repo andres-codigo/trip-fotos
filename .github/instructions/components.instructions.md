@@ -91,7 +91,7 @@ Messages, labels and status text live in `src/constants` (long-form prose such a
 - A loading button keeps its width and swaps its label for the -ing form with an ellipsis ("Sending…", "Saving…").
 - An error says what to do, starting with the verb and ending with a full stop: "Enter your first name.", "Add at least one city." Never count characters down in an error.
 - Dates read "12 Mar 2025" and a trip "12–19 Mar 2025 · 8 days"; city names come from one formatter. Use `@/utils/tripDates` and `@/utils/formatCity`, never a local format.
-- Signed-in users see full names ("Amara Okafor"); logged-out visitors see the first name and last initial ("Amara O.").
+- Other travellers show as first name and last initial ("Amara O."), signed in or not, through `publicName` (`@/utils/publicTrip`); only your own name in the header is in full.
 
 ### Destructive And Failed Actions
 

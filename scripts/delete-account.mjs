@@ -14,6 +14,7 @@ const USAGE =
 // The same data Delete account removes in the app; messages the account sent stay with the other traveller
 export const accountDataPaths = (uid) => [
 	DATABASE_PATHS.TRAVELLER(uid),
+	DATABASE_PATHS.TRAVELLER_PRIVATE(uid),
 	DATABASE_PATHS.PUBLIC_TRIP(uid),
 	DATABASE_PATHS.USER_CONVERSATIONS(uid),
 	DATABASE_PATHS.LEGACY_MESSAGES(uid),

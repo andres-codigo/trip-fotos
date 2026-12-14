@@ -13,6 +13,10 @@ import {
 	MOCK_TRIP_TAGS,
 	MOCK_TRIP_TAGS_SOLO,
 } from '../src/constants/test/mock-data/mock-travellers.js'
+import {
+	MOCK_OTHER_USER,
+	MOCK_USER,
+} from '../src/constants/test/mock-data/mock-user.js'
 import { MOCK_THREADS } from '../src/constants/test/mock-data/mock-messages.js'
 import { toPublicTrips } from '../src/utils/publicTrip/index.js'
 import { conversationId } from '../src/utils/conversationId/index.js'
@@ -149,7 +153,7 @@ export const buildTravellers = () => {
 	return {
 		[SEED_USERS.TRAVELLER_ONE.uid]: {
 			firstName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName,
-			lastName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.lastName,
+			lastInitial: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.lastInitial,
 			title: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.title,
 			tripDescription:
 				MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripDescription,
@@ -172,7 +176,7 @@ export const buildTravellers = () => {
 		},
 		[SEED_USERS.TRAVELLER_TWO.uid]: {
 			firstName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.firstName,
-			lastName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.lastName,
+			lastInitial: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.lastInitial,
 			title: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.title,
 			tripDescription:
 				MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.tripDescription,
@@ -184,7 +188,17 @@ export const buildTravellers = () => {
 	}
 }
 
-const thread = (me, other, messages, now, { read }) => {
+// The surnames only their owners may read
+export const buildTravellerPrivate = () => ({
+	[SEED_USERS.TRAVELLER_ONE.uid]: {
+		lastName: MOCK_USER.LAST_NAME,
+	},
+	[SEED_USERS.TRAVELLER_TWO.uid]: {
+		lastName: MOCK_OTHER_USER.LAST_NAME,
+	},
+})
+
+const thread = (me, other, messages, now, { readThrough }) => {
 	const cid = conversationId(me, other)
 	const stored = messages.map(({ id, fromOther, message, ago }) => ({
 		id,
@@ -205,20 +219,23 @@ const thread = (me, other, messages, now, { read }) => {
 		messages: Object.fromEntries(
 			stored.map(({ id, ...message }) => [id, message]),
 		),
-		[me]: { ...summary(other), ...(read && { readAt: last.createdAt }) },
+		[me]: {
+			...summary(other),
+			readAt: stored.find(({ id }) => id === readThrough).createdAt,
+		},
 		[other]: summary(me),
 	}
 }
 
-// `now` lets /ui-check seed against the clock it freezes, so "12 min ago" reads the same in every run. One thread both seeded travellers wrote in (unread for the first), one from a former traveller, and one email-only message
+// `now` lets /ui-check seed against the clock it freezes, so "12 min ago" reads the same in every run. One thread both seeded travellers wrote in (its last messages unread for the first), one from a former traveller, and one email-only message
 export const buildConversations = (now = Date.now()) => {
 	const one = SEED_USERS.TRAVELLER_ONE.uid
 	const two = SEED_USERS.TRAVELLER_TWO.uid
 	const twoSided = thread(one, two, MOCK_THREADS.TWO_SIDED, now, {
-		read: false,
+		readThrough: MOCK_THREADS.TWO_SIDED_READ_THROUGH,
 	})
 	const former = thread(one, SEED_FORMER_ID, MOCK_THREADS.FORMER, now, {
-		read: true,
+		readThrough: MOCK_THREADS.FORMER.at(-1).id,
 	})
 	const { id, ...legacy } = MOCK_THREADS.LEGACY
 	return {
@@ -286,6 +303,7 @@ const writeData = async (db, bucket, now) => {
 	const travellers = buildTravellers()
 	await db.ref().set({
 		travellers,
+		travellerPrivate: buildTravellerPrivate(),
 		publicTrips: toPublicTrips(travellers),
 		...buildConversations(now),
 	})

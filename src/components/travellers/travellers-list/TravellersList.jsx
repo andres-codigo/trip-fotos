@@ -2,10 +2,15 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import PropTypes from 'prop-types'
 
+import { cn } from '@/utils/cn'
 import { handleApiError } from '@/utils/errorHandler'
 import usePullToRefresh from '@/utils/usePullToRefresh'
 import useViewport from '@/utils/useViewport'
-import { PATHS, TRAVELLERS_GRID } from '@/constants/ui'
+import {
+	PATHS,
+	TRAVELLERS_FILTER_REFRESH,
+	TRAVELLERS_GRID,
+} from '@/constants/ui'
 import {
 	TRAVELLER_FILTER_CONFIG,
 	TRAVELLERS_LIST_CONFIG,
@@ -20,6 +25,7 @@ import {
 	selectTravellers,
 	selectIsTraveller,
 	selectIsTravellerKnown,
+	selectHasTravellersControlsRow,
 } from '@/store/slices/travellersSlice'
 
 import BaseButton from '@/components/ui/button/BaseButton'
@@ -78,6 +84,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 
 	const isTraveller = useSelector(selectIsTraveller)
 	const isTravellerKnown = useSelector(selectIsTravellerKnown)
+	const hasControlsRow = useSelector(selectHasTravellersControlsRow)
 	const hasTravellers = travellers?.length > 0
 	const {
 		options,
@@ -182,6 +189,13 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 	const isPaged = total > TRAVELLERS_LIST_CONFIG.PAGE_SIZE
 	const isPublicEmpty = !isLoggedIn && !loading && !error && !hasTravellers
 	const isRefreshing = loading || isPullRefreshing
+	// Below desktop a pull refreshes the list, so the button shows only where a pull cannot
+	const showRefresh = isDesktop && !isPublicEmpty
+	const showRegister = isLoggedIn && isTravellerKnown && !isTraveller
+	const isLoadError = !loading && Boolean(error)
+	// Without Register, Refresh ends the filter row rather than holding a row of its own; on a load error Try again does its job
+	const showRowRefresh = showRefresh && hasControlsRow
+	const showFilterRefresh = showRefresh && !hasControlsRow && !isLoadError
 
 	const { pullDistance, isPulling, isReady } = usePullToRefresh({
 		targetRef: pullAreaRef,
@@ -190,6 +204,20 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 		isRefreshing: isPullRefreshing,
 	})
 	const Item = isLoggedIn ? TravellerItem : PublicTravellerItem
+	const refreshButton = (
+		<BaseButton
+			modeType="flat"
+			ariaLabel={TRAVELLERS_LIST_CONFIG.REFRESH_LABEL}
+			className={cn(
+				'size-11 p-0 disabled:cursor-default disabled:opacity-50',
+				showFilterRefresh && TRAVELLERS_FILTER_REFRESH,
+			)}
+			disabled={isRefreshing}
+			data-cy={TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON}
+			onClick={() => refreshTravellers()}>
+			<RefreshIcon />
+		</BaseButton>
+	)
 
 	return (
 		// A new block formatting context, so the strip's negative top margin moves the strip, not this whole area
@@ -212,26 +240,14 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 				{refreshMessage}
 			</div>
 			{!isLoggedIn && <TravellersWelcome />}
-			{/* Refresh and Register wrap together below the heading when the row is too narrow, so neither overflows the page */}
-			<div
-				className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1"
-				data-cy={TEST_IDS.TRAVELLERS_LIST.CONTROLS}>
-				<h1 className="my-0 grow text-title font-bold lg:text-display">
-					{TRAVELLERS_LIST_CONFIG.TITLE}
-				</h1>
-				<div className="ml-auto flex items-center gap-2">
-					{!isPublicEmpty && (
-						<BaseButton
-							modeType="flat"
-							ariaLabel={TRAVELLERS_LIST_CONFIG.REFRESH_LABEL}
-							className="size-11 p-0 disabled:cursor-default disabled:opacity-50"
-							disabled={isRefreshing}
-							data-cy={TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON}
-							onClick={() => refreshTravellers()}>
-							<RefreshIcon />
-						</BaseButton>
-					)}
-					{isLoggedIn && isTravellerKnown && !isTraveller && (
+			{/* The page title is for screen readers only; Register, and Refresh beside it, sit on their own row, right-aligned */}
+			<h1 className="sr-only">{TRAVELLERS_LIST_CONFIG.TITLE}</h1>
+			{(showRowRefresh || showRegister) && (
+				<div
+					className="mb-4 flex items-center justify-end gap-2"
+					data-cy={TEST_IDS.TRAVELLERS_LIST.CONTROLS}>
+					{showRowRefresh && refreshButton}
+					{showRegister && (
 						<BaseButton
 							isLink
 							to={PATHS.REGISTER}
@@ -242,125 +258,133 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 						</BaseButton>
 					)}
 				</div>
-			</div>
-			{!loading && error && (
-				<div
-					role="alert"
-					className="my-4 flex flex-col items-start gap-3 rounded-lg border border-danger-text p-4"
-					data-cy={TEST_IDS.TRAVELLERS_LIST.LOAD_ERROR}>
-					<p className="m-0 font-bold text-danger-text">
-						{TRAVELLERS_LIST_CONFIG.LOAD_ERROR_TITLE}
-					</p>
-					<p className="m-0">{error}</p>
-					<BaseButton
-						type="button"
-						modeType="primary"
-						onClick={() => refreshTravellers()}
-						data-cy={TEST_IDS.TRAVELLERS_LIST.TRY_AGAIN}>
-						{TRAVELLERS_LIST_CONFIG.TRY_AGAIN}
-					</BaseButton>
-				</div>
 			)}
-			{loading && <TravellersSkeleton isPublic={!isLoggedIn} />}
-			{!loading && hasTravellers && options.length > 0 && (
-				<TravellerFilter
-					options={options}
-					selectedIds={selectedIds}
-					tagOptions={tagOptions}
-					selectedTags={selectedTags}
-					matchCount={filteredTravellers.length}
-					onToggle={toggleCity}
-					onToggleTag={toggleTag}
-					onShowAll={showAll}
-				/>
-			)}
-			{!loading && hasTravellers && filteredTravellers.length > 0 && (
-				<>
-					<ul
-						ref={listRef}
-						className={TRAVELLERS_GRID}
-						data-cy={TEST_IDS.TRAVELLERS_LIST.LIST}>
-						{visibleItems.map((traveller) => (
-							<Item
-								key={traveller.id}
-								{...traveller}
-							/>
-						))}
-					</ul>
-					{isPaged && (
-						<div className="mt-4 flex flex-col items-center gap-2">
-							{hasMore && (
-								<BaseButton
-									type="button"
-									modeType="outline"
-									className="w-full"
-									onClick={showMore}
-									data-cy={
-										TEST_IDS.TRAVELLERS_LIST.SHOW_MORE
-									}>
-									{TRAVELLERS_LIST_CONFIG.SHOW_MORE(
-										nextCount,
-									)}
-								</BaseButton>
-							)}
-							<p
-								aria-live="polite"
-								className="m-0 text-sm text-text-muted"
-								data-cy={TEST_IDS.TRAVELLERS_LIST.PAGE_STATUS}>
-								{hasMore
-									? TRAVELLERS_LIST_CONFIG.PAGE_STATUS(
-											visibleCount,
-											total,
-											isFiltered,
-										)
-									: TRAVELLERS_LIST_CONFIG.ALL_SHOWN(
-											total,
-											isFiltered,
+			<div className="relative">
+				{showFilterRefresh && refreshButton}
+				{!loading && error && (
+					<div
+						role="alert"
+						className="my-4 flex flex-col items-start gap-3 rounded-lg border border-danger-text p-4"
+						data-cy={TEST_IDS.TRAVELLERS_LIST.LOAD_ERROR}>
+						<p className="m-0 font-bold text-danger-text">
+							{TRAVELLERS_LIST_CONFIG.LOAD_ERROR_TITLE}
+						</p>
+						<p className="m-0">{error}</p>
+						<BaseButton
+							type="button"
+							modeType="primary"
+							onClick={() => refreshTravellers()}
+							data-cy={TEST_IDS.TRAVELLERS_LIST.TRY_AGAIN}>
+							{TRAVELLERS_LIST_CONFIG.TRY_AGAIN}
+						</BaseButton>
+					</div>
+				)}
+				{loading && <TravellersSkeleton isPublic={!isLoggedIn} />}
+				{!loading && hasTravellers && options.length > 0 && (
+					<TravellerFilter
+						options={options}
+						selectedIds={selectedIds}
+						tagOptions={tagOptions}
+						selectedTags={selectedTags}
+						matchCount={filteredTravellers.length}
+						onToggle={toggleCity}
+						onToggleTag={toggleTag}
+						onShowAll={showAll}
+						hasRefresh={showFilterRefresh}
+					/>
+				)}
+				{!loading && hasTravellers && filteredTravellers.length > 0 && (
+					<>
+						<ul
+							ref={listRef}
+							className={TRAVELLERS_GRID}
+							data-cy={TEST_IDS.TRAVELLERS_LIST.LIST}>
+							{visibleItems.map((traveller) => (
+								<Item
+									key={traveller.id}
+									{...traveller}
+								/>
+							))}
+						</ul>
+						{isPaged && (
+							<div className="mt-4 flex flex-col items-center gap-2">
+								{hasMore && (
+									<BaseButton
+										type="button"
+										modeType="outline"
+										className="w-full"
+										onClick={showMore}
+										data-cy={
+											TEST_IDS.TRAVELLERS_LIST.SHOW_MORE
+										}>
+										{TRAVELLERS_LIST_CONFIG.SHOW_MORE(
+											nextCount,
 										)}
+									</BaseButton>
+								)}
+								<p
+									aria-live="polite"
+									className="m-0 text-sm text-text-muted"
+									data-cy={
+										TEST_IDS.TRAVELLERS_LIST.PAGE_STATUS
+									}>
+									{hasMore
+										? TRAVELLERS_LIST_CONFIG.PAGE_STATUS(
+												visibleCount,
+												total,
+												isFiltered,
+											)
+										: TRAVELLERS_LIST_CONFIG.ALL_SHOWN(
+												total,
+												isFiltered,
+											)}
+								</p>
+							</div>
+						)}
+					</>
+				)}
+				{!loading &&
+					hasTravellers &&
+					filteredTravellers.length === 0 && (
+						<div
+							role="status"
+							className="my-4 flex flex-col items-start gap-1 rounded-lg border border-border-card bg-surface p-5 shadow-card"
+							data-cy={TEST_IDS.TRAVELLERS_LIST.NO_MATCHES}>
+							<h2 className="m-0 text-lg font-bold">
+								{TRAVELLER_FILTER_CONFIG.NO_RESULTS_TITLE}
+							</h2>
+							<p className="m-0 mb-3 text-text-muted">
+								{TRAVELLER_FILTER_CONFIG.NO_RESULTS_TEXT}
 							</p>
+							<BaseButton
+								type="button"
+								modeType="outline"
+								onClick={showAll}
+								data-cy={TEST_IDS.TRAVELLERS_LIST.SHOW_ALL}>
+								{TRAVELLER_FILTER_CONFIG.SHOW_ALL}
+							</BaseButton>
 						</div>
 					)}
-				</>
-			)}
-			{!loading && hasTravellers && filteredTravellers.length === 0 && (
-				<div
-					role="status"
-					className="my-4 flex flex-col items-start gap-1 rounded-lg border border-border-card bg-surface p-5 shadow-card"
-					data-cy={TEST_IDS.TRAVELLERS_LIST.NO_MATCHES}>
-					<h2 className="m-0 text-lg font-bold">
-						{TRAVELLER_FILTER_CONFIG.NO_RESULTS_TITLE}
-					</h2>
-					<p className="m-0 mb-3 text-text-muted">
-						{TRAVELLER_FILTER_CONFIG.NO_RESULTS_TEXT}
-					</p>
-					<BaseButton
-						type="button"
-						modeType="outline"
-						onClick={showAll}
-						data-cy={TEST_IDS.TRAVELLERS_LIST.SHOW_ALL}>
-						{TRAVELLER_FILTER_CONFIG.SHOW_ALL}
-					</BaseButton>
-				</div>
-			)}
-			{isPublicEmpty && (
-				<div
-					className="my-4 flex flex-col items-start gap-1 rounded-lg border border-border-card bg-surface p-5 shadow-card"
-					data-cy={TEST_IDS.TRAVELLERS_LIST.NO_PUBLIC_TRIPS}>
-					<h2 className="m-0 text-lg font-bold">
-						{TRAVELLERS_LIST_CONFIG.NO_PUBLIC_TRIPS_TITLE}
-					</h2>
-					<p className="m-0 text-text-muted">
-						{TRAVELLERS_LIST_CONFIG.NO_PUBLIC_TRIPS_TEXT}
-					</p>
-				</div>
-			)}
-			{isLoggedIn && !loading && !error && !hasTravellers && (
-				<div className="my-20 flex min-h-15 items-center justify-center">
-					<h2 className="my-[1em] text-center text-[1.17em]">
-						{TRAVELLERS_LIST_CONFIG.NO_TRAVELLERS}
-					</h2>
-				</div>
-			)}
+				{isPublicEmpty && (
+					<div
+						className="my-4 flex flex-col items-start gap-1 rounded-lg border border-border-card bg-surface p-5 shadow-card"
+						data-cy={TEST_IDS.TRAVELLERS_LIST.NO_PUBLIC_TRIPS}>
+						<h2 className="m-0 text-lg font-bold">
+							{TRAVELLERS_LIST_CONFIG.NO_PUBLIC_TRIPS_TITLE}
+						</h2>
+						<p className="m-0 text-text-muted">
+							{TRAVELLERS_LIST_CONFIG.NO_PUBLIC_TRIPS_TEXT}
+						</p>
+					</div>
+				)}
+				{isLoggedIn && !loading && !error && !hasTravellers && (
+					<div className="my-20 flex min-h-15 items-center justify-center">
+						<h2 className="my-[1em] text-center text-[1.17em]">
+							{TRAVELLERS_LIST_CONFIG.NO_TRAVELLERS}
+						</h2>
+					</div>
+				)}
+			</div>
 		</div>
 	)
 }

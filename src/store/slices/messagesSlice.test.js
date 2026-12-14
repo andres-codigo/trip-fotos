@@ -102,7 +102,7 @@ const DB = Object.freeze({
 	travellers: {
 		[OTHER_ID]: {
 			firstName: MOCK_OTHER_USER.FIRST_NAME,
-			lastName: MOCK_OTHER_USER.LAST_NAME,
+			lastInitial: MOCK_OTHER_USER.LAST_NAME[0],
 		},
 	},
 })
@@ -189,7 +189,7 @@ describe('messagesSlice', () => {
 				])
 				expect(conversations[0]).toMatchObject({
 					otherId: OTHER_ID,
-					otherName: MOCK_OTHER_USER.FULL_NAME,
+					otherName: MOCK_OTHER_USER.PUBLIC_NAME,
 					otherStatus: SENDER_STATUS.TRAVELLER,
 					lastMessage: last.message,
 					readAt: null,
@@ -257,7 +257,7 @@ describe('messagesSlice', () => {
 
 				const thread = selectThread(store.getState(), CID)
 				expect(thread.status).toBe(REQUEST_STATUS.SUCCEEDED)
-				expect(thread.otherName).toBe(MOCK_OTHER_USER.FULL_NAME)
+				expect(thread.otherName).toBe(MOCK_OTHER_USER.PUBLIC_NAME)
 				expect(thread.messages.map(({ id }) => id)).toEqual(
 					stored.map(({ id }) => id),
 				)
@@ -273,7 +273,7 @@ describe('messagesSlice', () => {
 
 				expect(selectThread(store.getState(), CID)).toMatchObject({
 					otherId: OTHER_ID,
-					otherName: MOCK_OTHER_USER.FULL_NAME,
+					otherName: MOCK_OTHER_USER.PUBLIC_NAME,
 					otherStatus: SENDER_STATUS.TRAVELLER,
 				})
 			})
@@ -408,7 +408,7 @@ describe('messagesSlice', () => {
 
 				expect(conversation(CID)).toMatchObject({
 					otherId: OTHER_ID,
-					otherName: MOCK_OTHER_USER.FULL_NAME,
+					otherName: MOCK_OTHER_USER.PUBLIC_NAME,
 					lastMessage: payload.message,
 				})
 			})

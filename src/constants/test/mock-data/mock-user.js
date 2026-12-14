@@ -6,6 +6,7 @@ export const MOCK_USER = Object.freeze({
 	FIRST_NAME: 'John',
 	LAST_NAME: 'Doe',
 	FULL_NAME: 'John Doe',
+	PUBLIC_NAME: 'John D.',
 })
 
 export const MOCK_KEYS = Object.freeze({
@@ -20,6 +21,7 @@ export const MOCK_OTHER_USER = Object.freeze({
 	FIRST_NAME: 'Jane',
 	LAST_NAME: 'Smith',
 	FULL_NAME: 'Jane Smith',
+	PUBLIC_NAME: 'Jane S.',
 })
 
 // A traveller's account and a standard (non-traveller) account, for the session tests
@@ -34,6 +36,7 @@ export const MOCK_PEOPLE = Object.freeze({
 		FIRST_NAME: 'Ada',
 		LAST_NAME: 'Lovelace',
 		FULL_NAME: 'Ada Lovelace',
+		PUBLIC_NAME: 'Ada L.',
 		EMAIL: 'ada@example.com',
 	}),
 	ANA: Object.freeze({

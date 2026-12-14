@@ -37,3 +37,42 @@ export const SYDNEY_NSW = Object.freeze({
 	region: 'New South Wales',
 	country: 'Australia',
 })
+
+export const OPEN_METEO_RESPONSE = Object.freeze({
+	results: [
+		{
+			id: 2147714,
+			name: 'Sydney',
+			admin1: 'New South Wales',
+			country: 'Australia',
+			feature_code: 'PPLA',
+		},
+		{
+			id: 2147714,
+			name: 'Sydney',
+			admin1: 'New South Wales',
+			country: 'Australia',
+			feature_code: 'PPLA',
+		},
+		{
+			id: 6354908,
+			name: 'Sydney',
+			admin1: 'Nova Scotia',
+			country: 'Canada',
+			feature_code: 'PPL',
+		},
+		{
+			id: 2147720,
+			name: 'Sydney Harbour',
+			admin1: 'New South Wales',
+			country: 'Australia',
+			feature_code: 'BAY',
+		},
+		{ id: 99, name: 'No country', feature_code: 'PPL' },
+	],
+})
+
+export const SYDNEY_NSW_FALLBACK = Object.freeze({
+	...SYDNEY_NSW,
+	id: 'om:2147714',
+})

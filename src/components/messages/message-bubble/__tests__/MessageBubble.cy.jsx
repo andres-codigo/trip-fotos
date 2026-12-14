@@ -1,5 +1,6 @@
 import { REQUEST_STATUS } from '@/constants/api'
 import { MESSAGE_BUBBLE_SELECTORS, MOCK_PEOPLE } from '@/constants/test'
+import { MESSAGES_CONFIG } from '@/constants/travellers'
 
 import MessageBubble from '@/components/messages/message-bubble/MessageBubble'
 import { VIEWPORTS } from '@/constants/config'
@@ -141,5 +142,27 @@ describe('<MessageBubble />', () => {
 				expect(rectOf($button).height).to.be.at.least(44)
 			})
 		cy.checkA11y()
+	})
+
+	// A phone thread long enough to scroll loses its scrollbar's width, and the long notice used to split the link
+	it('keeps Try again on one line beside a long notice', () => {
+		cy.mount(
+			// A div, as the global main rule would stretch a main to the viewport
+			<div className="flex w-[350px] flex-col bg-bg p-0">
+				<MessageBubble
+					{...bubbleProps}
+					message="And another."
+					isMine
+					status={REQUEST_STATUS.FAILED}
+					notice={MESSAGES_CONFIG.NOT_SENT_TOO_SOON}
+				/>
+			</div>,
+		)
+
+		cy.get(MESSAGE_BUBBLE_SELECTORS.TRY_AGAIN).then(($button) => {
+			const range = document.createRange()
+			range.selectNodeContents($button[0])
+			expect(range.getClientRects()).to.have.length(1)
+		})
 	})
 })

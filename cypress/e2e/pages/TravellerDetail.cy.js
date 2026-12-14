@@ -27,7 +27,7 @@ describe('Traveller Detail page', () => {
 
 		cy.contains(
 			TRAVELLER_ITEM_SELECTORS.ROOT,
-			`${PHOTOGRAPHER.firstName} ${PHOTOGRAPHER.lastName}`,
+			`${PHOTOGRAPHER.firstName} ${PHOTOGRAPHER.lastInitial}.`,
 		)
 			.find(TRAVELLER_ITEM_SELECTORS.VIEW_TRIP)
 			.click()
@@ -44,7 +44,7 @@ describe('Traveller Detail page', () => {
 		cy.title().should('eq', `${PHOTOGRAPHER.title} · ${GLOBAL.SITE_NAME}`)
 		cy.get(TRAVELLER_DETAIL_SELECTORS.NAME).should(
 			'contain.text',
-			`${PHOTOGRAPHER.firstName} ${PHOTOGRAPHER.lastName}`,
+			`${PHOTOGRAPHER.firstName} ${PHOTOGRAPHER.lastInitial}.`,
 		)
 	})
 

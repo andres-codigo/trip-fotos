@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.35.2](https://github.com/andres-codigo/trip-fotos-react/compare/v0.35.1...v0.35.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* fall back to a second city search service when Photon is down ([#997](https://github.com/andres-codigo/trip-fotos-react/issues/997)) ([ccdfe3d](https://github.com/andres-codigo/trip-fotos-react/commit/ccdfe3d60efa11b82fe0cba990703b5976c3816a))
+
+## [0.35.1](https://github.com/andres-codigo/trip-fotos-react/compare/v0.35.0...v0.35.1) (2026-12-13)
+
+
+### Enhancements
+
+* end the desktop Travellers filter row with a lone Refresh ([#995](https://github.com/andres-codigo/trip-fotos-react/issues/995)) ([eba9990](https://github.com/andres-codigo/trip-fotos-react/commit/eba99903790ea31978b7d1449c7e00480d5c0169))
+
+## [0.35.0](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.22...v0.35.0) (2026-12-13)
+
+
+### Features
+
+* hide the Travellers and Messages page titles ([#990](https://github.com/andres-codigo/trip-fotos-react/issues/990)) ([95e095c](https://github.com/andres-codigo/trip-fotos-react/commit/95e095c07213a4b0e05a0371054b355cecaf6aed))
+
+## [0.34.22](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.21...v0.34.22) (2026-12-12)
+
+
+### Bug Fixes
+
+* open an unread thread at the New divider on a phone ([#987](https://github.com/andres-codigo/trip-fotos-react/issues/987)) ([00c4e5b](https://github.com/andres-codigo/trip-fotos-react/commit/00c4e5b4e84dfcb63af6b11c6537324f5b08cbb0))
+
+## [0.34.21](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.20...v0.34.21) (2026-12-12)
+
+
+### Bug Fixes
+
+* show other travellers as first name and surname initial when signed in ([#981](https://github.com/andres-codigo/trip-fotos-react/issues/981)) ([2e16976](https://github.com/andres-codigo/trip-fotos-react/commit/2e169766bb4a91ff686f86a0b54c2b2b2c5f2c94))
+
 ## [0.34.20](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.19...v0.34.20) (2026-12-12)
 
 

@@ -8,7 +8,7 @@ const HOUR = 60 * MINUTE
 export const MOCK_THREADS = Object.freeze({
 	OTHER_ID: 'mock-sender-id',
 	FORMER_ID: 'mock-former-id',
-	// Both sides wrote; the other traveller wrote last, so it is unread
+	// Both sides wrote; read up to TWO_SIDED_READ_THROUGH, and long enough to scroll on a phone, so "New" sits partway down
 	TWO_SIDED: Object.freeze([
 		Object.freeze({
 			id: '-OSeedThread00000001',
@@ -23,12 +23,57 @@ export const MOCK_THREADS = Object.freeze({
 			ago: 25 * HOUR,
 		}),
 		Object.freeze({
+			id: '-OSeedThread00000005',
+			fromOther: true,
+			message: 'Which neighbourhood did you stay in?',
+			ago: 24 * HOUR,
+		}),
+		Object.freeze({
+			id: '-OSeedThread00000006',
+			fromOther: false,
+			message:
+				'Alfama, near the castle. Steep, but the views are worth every step.',
+			ago: 23 * HOUR,
+		}),
+		Object.freeze({
+			id: '-OSeedThread00000007',
+			fromOther: false,
+			message: 'Take tram 28 early in the morning, before the queues.',
+			ago: 23 * HOUR - MINUTE,
+		}),
+		Object.freeze({
+			id: '-OSeedThread00000008',
+			fromOther: true,
+			message: 'Noted. And the food?',
+			ago: 22 * HOUR,
+		}),
+		Object.freeze({
+			id: '-OSeedThread00000009',
+			fromOther: false,
+			message:
+				'Pastéis de nata in Belém, and grilled sardines anywhere with a queue of locals.',
+			ago: 21 * HOUR,
+		}),
+		Object.freeze({
+			id: '-OSeedThread00000010',
+			fromOther: true,
+			message: 'Perfect, thank you!',
+			ago: 20 * HOUR,
+		}),
+		Object.freeze({
+			id: '-OSeedThread00000011',
+			fromOther: true,
+			message: 'I am going on to Porto after Lisbon.',
+			ago: 13 * MINUTE,
+		}),
+		Object.freeze({
 			id: '-OSeedThread00000003',
 			fromOther: true,
 			message: 'Any tips for a first visit to Porto?',
 			ago: 12 * MINUTE,
 		}),
 	]),
+	TWO_SIDED_READ_THROUGH: '-OSeedThread00000010',
 	// From a traveller who has since deleted their card, already read
 	FORMER: Object.freeze([
 		Object.freeze({
@@ -57,7 +102,7 @@ export const mockConversationSummary = (id, isUnread = false) =>
 	Object.freeze({
 		id,
 		otherId: MOCK_THREADS.OTHER_ID,
-		otherName: MOCK_OTHER_USER.FULL_NAME,
+		otherName: MOCK_OTHER_USER.PUBLIC_NAME,
 		otherStatus: SENDER_STATUS.TRAVELLER,
 		otherPlace: null,
 		lastId: `${id}-last`,

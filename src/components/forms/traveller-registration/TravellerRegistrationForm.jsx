@@ -138,7 +138,7 @@ const TravellerRegistrationForm = ({
 	const handleCityChange = (key, cityId) =>
 		setPhotoCities((current) => ({ ...current, [key]: cityId }))
 
-	// City search uses the Photon geocoder with OpenStreetMap data (ODbL); the required credit is on the privacy page
+	// City search uses Photon (OpenStreetMap data, ODbL), then Open-Meteo (GeoNames data, CC BY 4.0) if Photon fails; the credits are on the privacy page
 	const [cityQuery, setCityQuery] = useState('')
 	const { results: cityResults, status: citySearchStatus } =
 		useCitySearch(cityQuery)

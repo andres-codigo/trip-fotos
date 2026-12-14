@@ -27,6 +27,7 @@ function MessageThread({
 	const scrollerRef = useRef(null)
 	const dividerRef = useRef(null)
 	const lastIdRef = useRef(null)
+	const dividerIdRef = useRef(null)
 
 	const lastId = messages.at(-1)?.id ?? null
 	// The last bubble's status line ("Sending…", "Not sent. Try again") changes its height, so it scrolls into view too
@@ -36,19 +37,22 @@ function MessageThread({
 		const scroller = scrollerRef.current
 		if (isLoading || !scroller || lastKey === null) return
 
-		const isFirst = lastIdRef.current === null
-		if (lastKey === lastIdRef.current) return
+		// The page learns where New starts only after the thread has loaded, so the divider can arrive after the first scroll to the bottom
+		const isNewDivider =
+			dividerRef.current !== null && newFromId !== dividerIdRef.current
+		if (lastKey === lastIdRef.current && !isNewDivider) return
 		lastIdRef.current = lastKey
 
 		// Only the thread scrolls: scrollIntoView would move the page too and leave the header over the thread's top
-		if (isFirst && dividerRef.current) {
+		if (isNewDivider) {
+			dividerIdRef.current = newFromId
 			scroller.scrollTop +=
 				dividerRef.current.getBoundingClientRect().top -
 				scroller.getBoundingClientRect().top
 			return
 		}
 		scroller.scrollTop = scroller.scrollHeight
-	}, [isLoading, lastKey])
+	}, [isLoading, lastKey, newFromId])
 
 	const isEmpty = !isLoading && canSayHello && messages.length === 0
 
@@ -58,8 +62,9 @@ function MessageThread({
 			aria-label={label}
 			aria-busy={isLoading || undefined}
 			tabIndex={0}
+			// relative: the bubbles' sr-only prefixes are absolute, and only their containing block's overflow clips them, so off-screen ones would stretch the page
 			className={cn(
-				'flex flex-col overflow-y-auto p-3 focus-visible:-outline-offset-3',
+				'relative flex flex-col overflow-y-auto p-3 focus-visible:-outline-offset-3',
 				className,
 			)}
 			data-cy={MESSAGE_THREAD.ROOT}>

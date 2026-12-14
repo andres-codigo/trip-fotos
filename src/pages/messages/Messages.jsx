@@ -351,7 +351,7 @@ const Messages = () => {
 		<h1
 			ref={headingRef}
 			tabIndex={-1}
-			className="mt-0 mb-1 text-title font-bold lg:text-display">
+			className="sr-only">
 			{MESSAGES_CONFIG.TITLE}
 		</h1>
 	)
@@ -359,7 +359,7 @@ const Messages = () => {
 	const status = (
 		<p
 			role="status"
-			className="mt-1 mb-3 text-sm text-text-muted lg:mb-4"
+			className="mt-0 mb-3 text-sm text-text-muted lg:mb-4"
 			data-cy={isLoading ? MESSAGES_PAGE.LOADING : MESSAGES_PAGE.SUMMARY}>
 			{isLoading
 				? GLOBAL.SPINNER_LABEL.MESSAGES

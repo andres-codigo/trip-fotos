@@ -7,6 +7,7 @@ import {
 	REPLY_BOX_SELECTORS,
 	THREAD_HEADER_SELECTORS,
 } from '@/constants/test'
+import { MESSAGES_CONFIG } from '@/constants/travellers'
 import { GLOBAL, PATHS } from '@/constants/ui'
 
 import Messages from '@/pages/messages/Messages'
@@ -50,7 +51,7 @@ describe('<Messages />', () => {
 			body: THREAD,
 		}).as('loadThread')
 		cy.intercept('GET', '**/travellers/other.json*', {
-			body: { firstName: 'Tomás', lastName: 'Silva' },
+			body: { firstName: 'Tomás', lastInitial: 'S' },
 		})
 		cy.intercept('PATCH', '**', { body: {} })
 
@@ -84,6 +85,28 @@ describe('<Messages />', () => {
 	describe('on a phone', () => {
 		beforeEach(() => {
 			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
+		})
+
+		// The page title is for screen readers only, so the unread summary is the first visible line above the list
+		it('shows no visible title, with the summary first above the list', () => {
+			mountPage(PATHS.MESSAGES)
+			cy.contains('h1', MESSAGES_CONFIG.TITLE).should(($heading) => {
+				const heading = $heading[0].getBoundingClientRect()
+				expect(heading.width).to.be.at.most(1)
+				expect(heading.height).to.be.at.most(1)
+			})
+			cy.get(MESSAGES_PAGE_SELECTORS.SUMMARY).then(($summary) => {
+				const summary = $summary[0].getBoundingClientRect()
+				cy.get(MESSAGES_PAGE_SELECTORS.LIST_CARD).should(($list) => {
+					expect(summary.bottom).to.be.at.most(
+						$list[0].getBoundingClientRect().top,
+					)
+				})
+				expect(summary.top).to.be.closeTo(
+					$summary[0].parentElement.getBoundingClientRect().top,
+					1,
+				)
+			})
 		})
 
 		it('docks the reply box to the bottom edge, full width, below the thread', () => {
