@@ -26,7 +26,7 @@
 
 Trip Fotos is a place to share and find popular travel destinations: travellers register a trip with a title, its dates, cities and photos, browse each other's trips and message one another. It began as a UI and functional conversion of the "Find a coach" project from the Udemy course _Vue - The Complete Guide (incl. Router & Composition API)_, and has since been rebuilt and extended well beyond it.
 
-**Live:** [trip-fotos-project-react.vercel.app](https://trip-fotos-project-react.vercel.app)
+**Live:** [trip-fotos.vercel.app](https://trip-fotos.vercel.app)
 
 <p>
   <img src="docs/screenshots/travellers-desktop.png" alt="The Travellers page on desktop: a row of filter pills for city, who with, trip kind and budget above two trip cards, each with the traveller and trip dates as a byline above the trip title, then a description, city and trip tags and a grid of photos" width="560">
@@ -63,12 +63,12 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
+- A shorter address: the app now lives at trip-fotos.vercel.app, old links and email links redirect there, and the browser tab and link previews read "Trip Fotos"
 - Steadier city search: when its usual service is down, Register and Edit trip search a second one, and the same city is never added to a trip twice
 - Tidier Travellers on a computer: when there is no Register button, Refresh sits at the end of the filter row instead of on a row of its own
 - Less clutter on Travellers and Messages: no page title repeating the nav, the unread count leads Messages, and on phones and tablets a pull refreshes Travellers in place of a Refresh button
 - Tidier long threads: a thread with new messages opens at the "New" divider with the newest message in full, the Messages page no longer scrolls past its footer, and "Try again" on an unsent message stays on one line
 - More private names: other travellers show as first name and surname initial ("Amara O.") when you are signed in too, and only you can read your own surname
-- Steadier photo viewer: when you swipe between photos, the counter, caption and city change with the photo instead of a moment after it
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**

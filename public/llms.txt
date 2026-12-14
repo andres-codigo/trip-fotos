@@ -4,9 +4,9 @@
 
 ## Public pages
 
-- [Travellers](https://trip-fotos-project-react.vercel.app/travellers): A preview of every trip, newest first, with a filter by city
-- [Sign in or sign up](https://trip-fotos-project-react.vercel.app/authentication): Create an account or log in to browse travellers
-- [Privacy policy](https://trip-fotos-project-react.vercel.app/privacy): What data the app collects and how it is used
+- [Travellers](https://trip-fotos.vercel.app/travellers): A preview of every trip, newest first, with a filter by city
+- [Sign in or sign up](https://trip-fotos.vercel.app/authentication): Create an account or log in to browse travellers
+- [Privacy policy](https://trip-fotos.vercel.app/privacy): What data the app collects and how it is used
 
 ## Source
 

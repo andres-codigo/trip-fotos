@@ -4,4 +4,4 @@ Disallow: /register
 Disallow: /travellers/
 Allow: /
 
-Sitemap: https://trip-fotos-project-react.vercel.app/sitemap.xml
+Sitemap: https://trip-fotos.vercel.app/sitemap.xml
