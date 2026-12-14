@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 
-import { CITY_SEARCH } from '@/constants/api'
+import { CITY_SEARCH, CITY_SEARCH_FALLBACK } from '@/constants/api'
 import { CITY_SEARCH_STATUS } from '@/constants/travellers'
 
-const toCity = ({ properties = {} } = {}) => {
+const fromPhoton = ({ properties = {} } = {}) => {
 	const {
 		osm_type: osmType,
 		osm_id: osmId,
@@ -17,6 +17,78 @@ const toCity = ({ properties = {} } = {}) => {
 		city: name,
 		region: state ?? '',
 		country,
+	}
+}
+
+const fromOpenMeteo = ({
+	id,
+	name,
+	admin1,
+	country,
+	feature_code: featureCode,
+} = {}) => {
+	if (!name || !country || !id) return null
+	if (!featureCode?.startsWith(CITY_SEARCH_FALLBACK.FEATURE_CODE_PREFIX)) {
+		return null
+	}
+	return {
+		id: `${CITY_SEARCH_FALLBACK.ID_PREFIX}${id}`,
+		city: name,
+		region: admin1 ?? '',
+		country,
+	}
+}
+
+const PROVIDERS = [
+	{
+		url: CITY_SEARCH.URL,
+		params: (term) => ({
+			q: term,
+			layer: CITY_SEARCH.LAYER,
+			lang: CITY_SEARCH.LANGUAGE,
+			limit: String(CITY_SEARCH.LIMIT),
+		}),
+		toCities: (data) => (data.features ?? []).map(fromPhoton),
+	},
+	{
+		url: CITY_SEARCH_FALLBACK.URL,
+		params: (term) => ({
+			name: term,
+			count: String(CITY_SEARCH_FALLBACK.COUNT),
+			language: CITY_SEARCH.LANGUAGE,
+			format: CITY_SEARCH_FALLBACK.FORMAT,
+		}),
+		// Open-Meteo leaves out `results` when nothing matches
+		toCities: (data) => (data.results ?? []).map(fromOpenMeteo),
+	},
+]
+
+const fetchCities = async ({ url, params, toCities }, term, signal) => {
+	const response = await fetch(
+		`${url}?${new URLSearchParams(params(term))}`,
+		{
+			signal,
+		},
+	)
+	if (!response.ok) throw new Error(String(response.status))
+
+	const seen = new Set()
+	return toCities(await response.json())
+		.filter((city) => {
+			if (!city || seen.has(city.id)) return false
+			seen.add(city.id)
+			return true
+		})
+		.slice(0, CITY_SEARCH.LIMIT)
+}
+
+const searchCities = async (term, signal) => {
+	const [primary, fallback] = PROVIDERS
+	try {
+		return await fetchCities(primary, term, signal)
+	} catch (error) {
+		if (error.name === 'AbortError') throw error
+		return fetchCities(fallback, term, signal)
 	}
 }
 
@@ -38,27 +110,7 @@ const useCitySearch = (query) => {
 			setSearch({ term, results: [], status: CITY_SEARCH_STATUS.LOADING })
 
 			try {
-				const params = new URLSearchParams({
-					q: term,
-					layer: CITY_SEARCH.LAYER,
-					lang: CITY_SEARCH.LANGUAGE,
-					limit: String(CITY_SEARCH.LIMIT),
-				})
-				const response = await fetch(`${CITY_SEARCH.URL}?${params}`, {
-					signal: controller.signal,
-				})
-				if (!response.ok) throw new Error(String(response.status))
-
-				const data = await response.json()
-				const seen = new Set()
-				const results = (data.features ?? [])
-					.map(toCity)
-					.filter((city) => {
-						if (!city || seen.has(city.id)) return false
-						seen.add(city.id)
-						return true
-					})
-
+				const results = await searchCities(term, controller.signal)
 				setSearch({ term, results, status: CITY_SEARCH_STATUS.SUCCESS })
 			} catch (error) {
 				if (error.name === 'AbortError') return

@@ -1,4 +1,4 @@
-import { CITY_SEARCH, RECAPTCHA } from '@/constants/api'
+import { CITY_SEARCH, CITY_SEARCH_FALLBACK, RECAPTCHA } from '@/constants/api'
 import { ACCESSIBILITY, GLOBAL, PRIVACY_CONFIG } from '@/constants/ui'
 
 import BaseCard from '@/components/ui/card/BaseCard'
@@ -82,6 +82,36 @@ const Privacy = () => {
 						OpenStreetMap contributors
 					</a>
 					, available under the Open Database Licence.
+				</p>
+				<p>
+					If Photon is unavailable, the text goes instead to the
+					geocoding service of{' '}
+					<a
+						href={CITY_SEARCH_FALLBACK.PROVIDER_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						className={LINK}>
+						Open-Meteo
+					</a>
+					, which is not linked to your account either. Its city data
+					comes from{' '}
+					<a
+						href={CITY_SEARCH_FALLBACK.DATA_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						className={LINK}>
+						GeoNames
+					</a>
+					, available under{' '}
+					<a
+						href={CITY_SEARCH_FALLBACK.LICENCE_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						className={LINK}>
+						CC BY 4.0
+					</a>
+					; Trip Fotos shows only each city&apos;s name, region and
+					country.
 				</p>
 
 				<h2 className="mt-6 mb-[1em] text-[1.17rem]">

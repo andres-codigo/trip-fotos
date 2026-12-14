@@ -192,6 +192,10 @@ export const CAPTURES = {
 		title: 'captures the city select on a new photo row on Register',
 		areas: ['register'],
 	},
+	'register-city-fallback': {
+		title: 'captures the city search on Register falling back to Open-Meteo when Photon fails, and both failing',
+		areas: ['register'],
+	},
 	'register-profile': {
 		title: 'captures the home country search and the picked country and language pills on Register',
 		areas: ['register'],
@@ -231,6 +235,10 @@ export const CAPTURES = {
 	'photo-text-states': {
 		title: 'captures photo alt text on the edit page and in the dialog, and an own trip with no photos',
 		areas: ['detail', 'edit', 'trips'],
+	},
+	'edit-city-fallback': {
+		title: 'captures the city search on the edit page falling back to Open-Meteo when Photon fails, and both failing',
+		areas: ['edit', 'trips'],
 	},
 	'edit-city-limit': {
 		title: 'captures the edit page refusing an eleventh city',

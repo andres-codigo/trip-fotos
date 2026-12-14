@@ -139,6 +139,59 @@ describe('useTravellerRegistration', () => {
 		expect(result.current.formData.cities.value).toHaveLength(1)
 	})
 
+	const TOKYO_FALLBACK = {
+		...MOCK_CITIES.TOKYO,
+		id: 'om:1850147',
+		region: 'Tokyo',
+	}
+
+	it.each([
+		[
+			'drops the same city from the other search service',
+			MOCK_CITIES.TOKYO,
+			TOKYO_FALLBACK,
+			1,
+		],
+		[
+			'drops a city a legacy city id already names',
+			MOCK_LEGACY_CITIES.TOKYO.id,
+			TOKYO_FALLBACK,
+			1,
+		],
+		[
+			'drops the same city in other letter case',
+			TOKYO_FALLBACK,
+			{ ...TOKYO_FALLBACK, id: 'R1', city: 'TOKYO', region: 'tokyo' },
+			1,
+		],
+		[
+			'keeps a city of the same name in another region',
+			TOKYO_FALLBACK,
+			{ ...TOKYO_FALLBACK, id: 'om:1', region: 'Gunma' },
+			2,
+		],
+		[
+			'keeps a city of the same name in another country',
+			MOCK_CITIES.TOKYO,
+			{
+				...TOKYO_FALLBACK,
+				id: 'om:2085290',
+				country: 'Papua New Guinea',
+			},
+			2,
+		],
+	])('%s', (_, existing, added, expected) => {
+		const { result } = renderHook(() =>
+			useTravellerRegistration({ cities: [existing] }),
+		)
+
+		act(() => {
+			result.current.handleCityAdd(added)
+		})
+
+		expect(result.current.formData.cities.value).toHaveLength(expected)
+	})
+
 	it('removes a city by id and flags the field when none remain', () => {
 		const { result } = renderHook(() => useTravellerRegistration())
 
@@ -170,6 +223,7 @@ describe('useTravellerRegistration', () => {
 		const cityAt = (index) => ({
 			...MOCK_CITIES.TOKYO,
 			id: `city-${index}`,
+			city: `City ${index + 1}`,
 		})
 		const maxCities = Array.from(
 			{ length: TRIP_LIMITS.MAX_CITIES },
