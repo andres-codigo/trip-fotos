@@ -2,7 +2,7 @@
 
 Status: **Epic #292, optional but ordered**; children #499 to #504, grouped by the board's Workstream field. Do it after #378 (lean repo) and before #379 (Tailwind and shadcn/ui migration). The order is set in #379. Three migration issues (#370, #371, #373) call for `/verify e2e`, and the UI check in CLAUDE.md needs logged-in pages in states the shared live account cannot reach, so repeatable, seeded E2E is worth having first. CI is green and the Register photo test cleans up its own upload (`131d1c1`), so nothing is urgent. The 1-day Storage lifecycle rule that once backed it up has been removed (it deleted a real account's photos on 4 November 2026).
 
-The admin role this mentions (a Firebase custom claim that could delete other travellers) was removed later, in [#898](https://github.com/andres-codigo/trip-fotos-react/issues/898) (remove the admin role).
+The admin role this mentions (a Firebase custom claim that could delete other travellers) was removed later, in [#898](https://github.com/andres-codigo/trip-fotos/issues/898) (remove the admin role).
 
 Updated 2026-10-29: the plan became epic #292 with six children, one PR each, and the review findings and decisions below were folded in.
 

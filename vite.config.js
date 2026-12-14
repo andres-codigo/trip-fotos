@@ -83,7 +83,7 @@ export default defineConfig({
 		alias: {
 			'@': resolve(__dirname, 'src'),
 		},
-		extensions: ['.js', '.jsx', '.json', '.mjs', '.vue', '.svg'],
+		extensions: ['.js', '.jsx', '.json', '.mjs', '.svg'],
 	},
 	build: {
 		sourcemap: false,

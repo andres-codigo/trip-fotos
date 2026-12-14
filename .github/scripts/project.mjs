@@ -1,5 +1,5 @@
 // Project v2 helpers shared by the Issue Intake and Project Item Lifecycle workflows.
-// The IDs belong to the `Trip Fotos React` project; see docs/ci-cd.md for how to look them up.
+// The IDs belong to the `Trip Fotos` project; see docs/ci-cd.md for how to look them up.
 export const PROJECT_ID = 'PVT_kwHOAybMeM4BCojE'
 export const STATUS_FIELD_ID = 'PVTSSF_lAHOAybMeM4BCojEzg0yW4g'
 export const STATUS = {

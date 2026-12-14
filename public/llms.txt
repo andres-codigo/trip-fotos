@@ -10,4 +10,4 @@
 
 ## Source
 
-- [GitHub repository](https://github.com/andres-codigo/trip-fotos-react): Source code, setup instructions and documentation
+- [GitHub repository](https://github.com/andres-codigo/trip-fotos): Source code, setup instructions and documentation
