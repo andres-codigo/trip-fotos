@@ -127,7 +127,7 @@ Shared permissions are committed in `.claude/settings.json` — they allow routi
 
 ## Case Study: Automating the Vue Parity Port
 
-The largest use of Claude Code in this project was porting the remaining features of the original Vue app (epic [#274](https://github.com/andres-codigo/trip-fotos-react/issues/274)). Instead of prompting feature by feature, I built a small pipeline of agents and skills on top of the existing tooling:
+The largest use of Claude Code in this project was porting the remaining features of the original Vue app (epic [#274](https://github.com/andres-codigo/trip-fotos/issues/274)). Instead of prompting feature by feature, I built a small pipeline of agents and skills on top of the existing tooling:
 
 1. **Audit:** a read-only agent compared the Vue and React codebases and wrote a gap report.
 2. **Backlog sync:** a skill turned the report into GitHub issues on the project board and wrote a dependency-ordered work queue. I reviewed a dry run and recorded my decisions in the report before anything was written to GitHub.
@@ -142,7 +142,7 @@ The guardrails were enforced by the harness, not left to the prompt:
 
 The original plan was to run unattended and review only the final PR. Part-way through I added a per-item review gate, so the run stopped after each commit until I approved it. That kept each review small and let me correct course before later items built on earlier ones.
 
-The result was 15 issues delivered in one PR ([#291](https://github.com/andres-codigo/trip-fotos-react/pull/291)), with one reviewable commit for each issue, and judgement calls recorded in the PR description. Once the epic was finished, I archived the tooling out of `.claude/` so it no longer loads in every session.
+The result was 15 issues delivered in one PR ([#291](https://github.com/andres-codigo/trip-fotos/pull/291)), with one reviewable commit for each issue, and judgement calls recorded in the PR description. Once the epic was finished, I archived the tooling out of `.claude/` so it no longer loads in every session.
 
 The full write-up, plan, gap report and the archived skills, agent and hook are in [`vue-parity-programme/`](vue-parity-programme/README.md).
 

@@ -1,9 +1,9 @@
 {
-	"name": "trip-fotos-react",
+	"name": "trip-fotos",
 	"version": "0.35.2",
 	"private": true,
 	"license": "MIT",
-	"description": "Conversion to React and extension of Udemy's Vue - The Complete Guide (incl. Router & Composition API) 'Find a coach' project.",
+	"description": "React + Firebase app for sharing travel destinations and photos, live on Vercel.",
 	"type": "module",
 	"scripts": {
 		"dev": "VITE_OPEN=true vite",

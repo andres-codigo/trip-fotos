@@ -1,8 +1,8 @@
 # Trip Fotos
 
-[![Cypress - Run Component Tests](https://github.com/andres-codigo/trip-fotos-react/actions/workflows/cypress-component.yml/badge.svg)](https://github.com/andres-codigo/trip-fotos-react/actions/workflows/cypress-component.yml)
-[![Cypress - Run E2E Page Tests](https://github.com/andres-codigo/trip-fotos-react/actions/workflows/cypress-e2e.yml/badge.svg)](https://github.com/andres-codigo/trip-fotos-react/actions/workflows/cypress-e2e.yml)
-[![Vitest - Run Unit Tests](https://github.com/andres-codigo/trip-fotos-react/actions/workflows/vitest-unit-tests.yml/badge.svg)](https://github.com/andres-codigo/trip-fotos-react/actions/workflows/vitest-unit-tests.yml)
+[![Cypress - Run Component Tests](https://github.com/andres-codigo/trip-fotos/actions/workflows/cypress-component.yml/badge.svg)](https://github.com/andres-codigo/trip-fotos/actions/workflows/cypress-component.yml)
+[![Cypress - Run E2E Page Tests](https://github.com/andres-codigo/trip-fotos/actions/workflows/cypress-e2e.yml/badge.svg)](https://github.com/andres-codigo/trip-fotos/actions/workflows/cypress-e2e.yml)
+[![Vitest - Run Unit Tests](https://github.com/andres-codigo/trip-fotos/actions/workflows/vitest-unit-tests.yml/badge.svg)](https://github.com/andres-codigo/trip-fotos/actions/workflows/vitest-unit-tests.yml)
 
 ## Contents
 
@@ -29,8 +29,8 @@ Trip Fotos is a place to share and find popular travel destinations: travellers 
 **Live:** [trip-fotos.vercel.app](https://trip-fotos.vercel.app)
 
 <p>
-  <img src="docs/screenshots/travellers-desktop.png" alt="The Travellers page on desktop: a row of filter pills for city, who with, trip kind and budget above two trip cards, each with the traveller and trip dates as a byline above the trip title, then a description, city and trip tags and a grid of photos" width="560">
-  <img src="docs/screenshots/travellers-phone.png" alt="The Travellers page on a phone: a Filter button above one trip card per row, headed by its trip title with city and trip tags, and the tab bar at the bottom" width="275">
+  <img src="docs/screenshots/travellers-desktop.png" alt="The Travellers page on desktop: a row of filter pills for city, who with, trip kind and budget above two trip cards, each with the traveller, trip dates and where they are from and what they speak above the trip title, then a description, city and trip tags and a grid of photos" width="560">
+  <img src="docs/screenshots/travellers-phone.png" alt="The Travellers page on a phone: a Filter button above one trip card per row, headed by the traveller and trip dates above its trip title, description, city and trip tags and photos, and the tab bar at the bottom" width="275">
 </p>
 
 Worth highlighting:
@@ -59,21 +59,21 @@ Worth highlighting:
 
 ## 🚧 Status
 
-Feature parity with the original Vue app is complete (epic [#274](https://github.com/andres-codigo/trip-fotos-react/issues/274)), and the app is live. Current work is polish, consistency and tooling rather than new features.
+Feature parity with the original Vue app is complete (epic [#274](https://github.com/andres-codigo/trip-fotos/issues/274)), and the app is live. Current work is polish, consistency and tooling rather than new features.
 
 **Recently shipped**
 
+- A matching name: the code now lives at github.com/andres-codigo/trip-fotos, and search results describe the app itself rather than the course it began as
 - A shorter address: the app now lives at trip-fotos.vercel.app, old links and email links redirect there, and the browser tab and link previews read "Trip Fotos"
 - Steadier city search: when its usual service is down, Register and Edit trip search a second one, and the same city is never added to a trip twice
 - Tidier Travellers on a computer: when there is no Register button, Refresh sits at the end of the filter row instead of on a row of its own
 - Less clutter on Travellers and Messages: no page title repeating the nav, the unread count leads Messages, and on phones and tablets a pull refreshes Travellers in place of a Refresh button
 - Tidier long threads: a thread with new messages opens at the "New" divider with the newest message in full, the Messages page no longer scrolls past its footer, and "Try again" on an unsent message stays on one line
-- More private names: other travellers show as first name and surname initial ("Amara O.") when you are signed in too, and only you can read your own surname
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
 
-- [#321](https://github.com/andres-codigo/trip-fotos-react/issues/321) — ESLint 10, waiting on `eslint-plugin-react` support
+- [#321](https://github.com/andres-codigo/trip-fotos/issues/321) — ESLint 10, waiting on `eslint-plugin-react` support
 
 <a id="stack"></a>
 
@@ -106,8 +106,8 @@ This project uses the following technologies:
 Requires [Node.js](https://nodejs.org/) 24 or later (see `.nvmrc`) and npm.
 
 ```bash
-git clone https://github.com/andres-codigo/trip-fotos-react
-cd trip-fotos-react
+git clone https://github.com/andres-codigo/trip-fotos
+cd trip-fotos
 npm install       # also installs Cypress and Vitest
 npm run dev       # http://localhost:3000
 ```

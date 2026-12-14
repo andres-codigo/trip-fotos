@@ -1,10 +1,10 @@
 # Case Study: Automating the Vue Parity Port
 
-This folder archives the Claude Code tooling that ported the remaining features of [trip-fotos-vue](https://github.com/andres-codigo/trip-fotos-vue) into this React app. The work ran under epic [#274](https://github.com/andres-codigo/trip-fotos-react/issues/274) and was delivered in a single PR, [#291](https://github.com/andres-codigo/trip-fotos-react/pull/291). The tooling itself was added in [#271](https://github.com/andres-codigo/trip-fotos-react/pull/271).
+This folder archives the Claude Code tooling that ported the remaining features of [trip-fotos-vue](https://github.com/andres-codigo/trip-fotos-vue) into this React app. The work ran under epic [#274](https://github.com/andres-codigo/trip-fotos/issues/274) and was delivered in a single PR, [#291](https://github.com/andres-codigo/trip-fotos/pull/291). The tooling itself was added in [#271](https://github.com/andres-codigo/trip-fotos/pull/271).
 
 The tooling has been retired. Claude Code and Copilot no longer load these files. They are kept here as a record of the approach.
 
-The admin role this mentions (a Firebase custom claim that could delete other travellers) was removed later, in [#898](https://github.com/andres-codigo/trip-fotos-react/issues/898) (remove the admin role).
+The admin role this mentions (a Firebase custom claim that could delete other travellers) was removed later, in [#898](https://github.com/andres-codigo/trip-fotos/issues/898) (remove the admin role).
 
 ## Contents
 

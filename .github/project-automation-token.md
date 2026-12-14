@@ -28,7 +28,7 @@ Rotate the token when any of the following happens:
 
 1. Open repository settings for Actions secrets:
 
-- <https://github.com/andres-codigo/trip-fotos-react/settings/secrets/actions>
+- <https://github.com/andres-codigo/trip-fotos/settings/secrets/actions>
 
 2. Create or update the secret named `PROJECT_AUTOMATION_TOKEN`.
 3. Paste the new token value.
@@ -38,7 +38,7 @@ Rotate the token when any of the following happens:
 
 1. Trigger a `pull_request_target` event (open, reopen, mark ready, or close a PR; a push does not run this workflow).
 2. Confirm `GitHub - Project Item Lifecycle / sync-project-lifecycle` succeeds.
-3. Confirm PR/issue items are added or updated in project `Trip Fotos React`.
+3. Confirm PR/issue items are added or updated in project `Trip Fotos`.
 
 ## Failure Signal
 

@@ -6,34 +6,34 @@ Vue commit: `c0287e6 2026-06-04` · React commit: `b7820e0` · Generated: 2026-1
 
 ## Summary
 
-| Area | Feature | Status | Vue | React |
-| ---- | ------- | ------ | --- | ----- |
-| Routing | Auth guards (requiresAuth/requiresUnauth), 404 catch-all | done | `src/router.js` | `src/app/App.jsx` |
-| Routing | `/` redirect to trips list | superseded (Home stub page at `/`, list at `/travellers`) | `src/router.js` | `src/pages/home/Home.jsx` |
-| Routing | `/trips/:id` traveller detail + nested `/contact` | missing | `src/router.js`, `TravellerDetail.vue` | none |
-| Routing | `/privacy` | React-only | none | `src/pages/privacy/Privacy.jsx` |
-| Auth | Login/signup, auto-logout timer, tryLogin, logout | done | `store/modules/auth/actions.js` | `authenticationSlice.js` |
-| Auth | Auth page | done | `UserAuth.vue` | `Authentication.jsx`, `UserAuthenticationForm.jsx` |
-| Travellers | registerTraveller thunk incl. Storage upload | done | `travellers/actions.js` | `travellersSlice.js:73-150` |
-| Travellers | loadTraveller(s), updateTravellers, travellerName | done | `travellers/actions.js` | `travellersSlice.js:31,184,264,302` |
-| Travellers | deleteTraveller (DB record + Storage images) and deleteTravellerMessages | missing | `actions.js:242-326` | no thunk |
-| Travellers | Registration form fields and validation | partial: no AddFile (`TODO` in form) | `TravellerForm.vue:91,204` | `TravellerRegistrationForm.jsx` |
-| Travellers | Registration page | done | `TravellerRegistration.vue` | `Register.jsx` |
-| Travellers | List page shell, refresh, register button, spinner, empty state | done | `TripsList.vue` | `TravellersList.jsx` |
-| Travellers | List items (TripItem: name, date, description, days, badges, images, links, delete, dialog) | missing (placeholder `<li>Trip Item</li>` at `TravellersList.jsx:~115`) | `TripItem.vue` | none |
-| Travellers | City filter (TripFilter) and filtered list | missing | `TripFilter.vue`, `TripsList.vue:114` | none |
-| Travellers | Traveller detail page | missing | `TravellerDetail.vue` | none |
-| Messages | contactTraveller, loadMessages, deleteMessage | missing | `messages/actions.js` | no slice |
-| Messages | ContactTravellerForm / ContactTraveller page | missing | `ContactTravellerForm.vue` | none |
-| Messages | MessageItem and MessagesReceived page | missing (`Messages.jsx` is a heading stub) | `MessageItem.vue`, `MessagesReceived.vue` | `Messages.jsx` |
-| File upload | AddFile, DropZone, FilePreview | missing | `components/file-uploader/*` | none |
-| File upload | file-list / file-uploader composables | missing | `composables/*` | none |
-| UI | BaseCard, BaseButton, BaseSpinner, BaseDialog | done | `components/ui/*` | `components/ui/*` |
-| UI | BaseBadge | missing | `BaseBadge.vue` | none |
-| UI | BaseImage | missing | `BaseImage.vue` | none |
-| Layout | Header/nav, logout, mobile menu | done | `TheHeader.vue` | `components/layout/**` |
-| Layout | click-outside directive | superseded by `useClickOutsideToClose` | `directives/click-outside-directive.js` | `main-nav/hooks/useClickOutsideToClose` |
-| Pages | 404 page | done | `PageNotFound.vue` | `PageNotFound.jsx` |
+| Area        | Feature                                                                                     | Status                                                                  | Vue                                       | React                                              |
+| ----------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------- |
+| Routing     | Auth guards (requiresAuth/requiresUnauth), 404 catch-all                                    | done                                                                    | `src/router.js`                           | `src/app/App.jsx`                                  |
+| Routing     | `/` redirect to trips list                                                                  | superseded (Home stub page at `/`, list at `/travellers`)               | `src/router.js`                           | `src/pages/home/Home.jsx`                          |
+| Routing     | `/trips/:id` traveller detail + nested `/contact`                                           | missing                                                                 | `src/router.js`, `TravellerDetail.vue`    | none                                               |
+| Routing     | `/privacy`                                                                                  | React-only                                                              | none                                      | `src/pages/privacy/Privacy.jsx`                    |
+| Auth        | Login/signup, auto-logout timer, tryLogin, logout                                           | done                                                                    | `store/modules/auth/actions.js`           | `authenticationSlice.js`                           |
+| Auth        | Auth page                                                                                   | done                                                                    | `UserAuth.vue`                            | `Authentication.jsx`, `UserAuthenticationForm.jsx` |
+| Travellers  | registerTraveller thunk incl. Storage upload                                                | done                                                                    | `travellers/actions.js`                   | `travellersSlice.js:73-150`                        |
+| Travellers  | loadTraveller(s), updateTravellers, travellerName                                           | done                                                                    | `travellers/actions.js`                   | `travellersSlice.js:31,184,264,302`                |
+| Travellers  | deleteTraveller (DB record + Storage images) and deleteTravellerMessages                    | missing                                                                 | `actions.js:242-326`                      | no thunk                                           |
+| Travellers  | Registration form fields and validation                                                     | partial: no AddFile (`TODO` in form)                                    | `TravellerForm.vue:91,204`                | `TravellerRegistrationForm.jsx`                    |
+| Travellers  | Registration page                                                                           | done                                                                    | `TravellerRegistration.vue`               | `Register.jsx`                                     |
+| Travellers  | List page shell, refresh, register button, spinner, empty state                             | done                                                                    | `TripsList.vue`                           | `TravellersList.jsx`                               |
+| Travellers  | List items (TripItem: name, date, description, days, badges, images, links, delete, dialog) | missing (placeholder `<li>Trip Item</li>` at `TravellersList.jsx:~115`) | `TripItem.vue`                            | none                                               |
+| Travellers  | City filter (TripFilter) and filtered list                                                  | missing                                                                 | `TripFilter.vue`, `TripsList.vue:114`     | none                                               |
+| Travellers  | Traveller detail page                                                                       | missing                                                                 | `TravellerDetail.vue`                     | none                                               |
+| Messages    | contactTraveller, loadMessages, deleteMessage                                               | missing                                                                 | `messages/actions.js`                     | no slice                                           |
+| Messages    | ContactTravellerForm / ContactTraveller page                                                | missing                                                                 | `ContactTravellerForm.vue`                | none                                               |
+| Messages    | MessageItem and MessagesReceived page                                                       | missing (`Messages.jsx` is a heading stub)                              | `MessageItem.vue`, `MessagesReceived.vue` | `Messages.jsx`                                     |
+| File upload | AddFile, DropZone, FilePreview                                                              | missing                                                                 | `components/file-uploader/*`              | none                                               |
+| File upload | file-list / file-uploader composables                                                       | missing                                                                 | `composables/*`                           | none                                               |
+| UI          | BaseCard, BaseButton, BaseSpinner, BaseDialog                                               | done                                                                    | `components/ui/*`                         | `components/ui/*`                                  |
+| UI          | BaseBadge                                                                                   | missing                                                                 | `BaseBadge.vue`                           | none                                               |
+| UI          | BaseImage                                                                                   | missing                                                                 | `BaseImage.vue`                           | none                                               |
+| Layout      | Header/nav, logout, mobile menu                                                             | done                                                                    | `TheHeader.vue`                           | `components/layout/**`                             |
+| Layout      | click-outside directive                                                                     | superseded by `useClickOutsideToClose`                                  | `directives/click-outside-directive.js`   | `main-nav/hooks/useClickOutsideToClose`            |
+| Pages       | 404 page                                                                                    | done                                                                    | `PageNotFound.vue`                        | `PageNotFound.jsx`                                 |
 
 Note: ratings of "done" for list shell/auth are based on behaviour read in code; "tested" was confirmed only by presence of `__tests__`/`*.test.js` files, not a coverage run.
 
