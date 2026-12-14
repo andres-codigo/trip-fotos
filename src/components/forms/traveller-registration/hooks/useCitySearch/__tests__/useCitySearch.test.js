@@ -1,14 +1,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 
-import { CITY_SEARCH } from '@/constants/api'
+import { CITY_SEARCH, CITY_SEARCH_FALLBACK } from '@/constants/api'
 import { CITY_SEARCH_STATUS } from '@/constants/travellers'
 
 import useCitySearch from '@/components/forms/traveller-registration/hooks/useCitySearch'
 
 import {
+	OPEN_METEO_RESPONSE,
 	PHOTON_RESPONSE,
 	SYDNEY_NSW,
+	SYDNEY_NSW_FALLBACK,
 } from '@/components/forms/traveller-registration/hooks/useCitySearch/__tests__/citySearchTestData'
 
 const respond = (body, ok = true) =>
@@ -106,21 +108,78 @@ describe('useCitySearch', () => {
 		})
 	})
 
-	it('reports an error for a failed response', async () => {
+	it.each([
+		['a failed response', () => respond({}, false)],
+		[
+			'a failed request',
+			() => fetch.mockRejectedValueOnce(new Error('offline')),
+		],
+	])(
+		'falls back to Open-Meteo after %s from Photon, keeping only distinct, complete cities',
+		async (_, failPhoton) => {
+			failPhoton()
+			respond(OPEN_METEO_RESPONSE)
+			const { result } = renderHook(() => useCitySearch('syd'))
+			await flushDebounce()
+
+			expect(fetch).toHaveBeenCalledTimes(2)
+			const [url] = fetch.mock.calls[1]
+			expect(url).toContain(CITY_SEARCH_FALLBACK.URL)
+			expect(url).toContain('name=syd')
+			expect(result.current.status).toBe(CITY_SEARCH_STATUS.SUCCESS)
+			expect(result.current.results).toEqual([
+				SYDNEY_NSW_FALLBACK,
+				{
+					id: 'om:6354908',
+					city: 'Sydney',
+					region: 'Nova Scotia',
+					country: 'Canada',
+				},
+			])
+		},
+	)
+
+	it('reports no results when Open-Meteo finds nothing', async () => {
 		respond({}, false)
+		respond({})
 		const { result } = renderHook(() => useCitySearch('syd'))
 		await flushDebounce()
 
-		expect(result.current.status).toBe(CITY_SEARCH_STATUS.ERROR)
-		expect(result.current.results).toEqual([])
+		expect(result.current).toEqual({
+			results: [],
+			status: CITY_SEARCH_STATUS.SUCCESS,
+		})
 	})
 
-	it('reports an error when the request fails', async () => {
+	it('reports an error when both services fail', async () => {
+		respond({}, false)
 		fetch.mockRejectedValueOnce(new Error('offline'))
 		const { result } = renderHook(() => useCitySearch('syd'))
 		await flushDebounce()
 
-		expect(result.current.status).toBe(CITY_SEARCH_STATUS.ERROR)
+		expect(fetch).toHaveBeenCalledTimes(2)
+		expect(result.current).toEqual({
+			results: [],
+			status: CITY_SEARCH_STATUS.ERROR,
+		})
+	})
+
+	it('does not fall back when the request is aborted', async () => {
+		fetch.mockImplementationOnce(
+			(_, { signal }) =>
+				new Promise((_resolve, reject) => {
+					signal.addEventListener('abort', () =>
+						reject(new DOMException('Aborted', 'AbortError')),
+					)
+				}),
+		)
+		const { unmount } = renderHook(() => useCitySearch('syd'))
+		await flushDebounce()
+
+		unmount()
+		await act(async () => {})
+
+		expect(fetch).toHaveBeenCalledTimes(1)
 	})
 
 	it('aborts the request on unmount', async () => {

@@ -104,7 +104,14 @@ export const CAPTURES = {
 	},
 	'verify-gate': {
 		title: 'captures the verify strip in every state and the notes in place of Register, Edit trip and the reply box for an unverified account',
-		areas: ['verifyGate', 'authentication', 'register', 'edit', 'messages'],
+		areas: [
+			'verifyGate',
+			'authentication',
+			'register',
+			'edit',
+			'messages',
+			'travellers',
+		],
 	},
 	'account-settings': {
 		title: 'captures Account settings verified and not, sending the link, the account menu unverified, and the change password form open, invalid, refused, saving and saved',
@@ -192,6 +199,10 @@ export const CAPTURES = {
 		title: 'captures the city select on a new photo row on Register',
 		areas: ['register'],
 	},
+	'register-city-fallback': {
+		title: 'captures the city search on Register falling back to Open-Meteo when Photon fails, and both failing',
+		areas: ['register'],
+	},
 	'register-profile': {
 		title: 'captures the home country search and the picked country and language pills on Register',
 		areas: ['register'],
@@ -214,7 +225,7 @@ export const CAPTURES = {
 	},
 	'messages-states': {
 		title: 'captures the messages list and threads in every state, a real send and a real delete',
-		areas: ['messages'],
+		areas: ['messages', 'travellers'],
 	},
 	'messages-fallback': {
 		title: 'captures the Messages route fallback while its code loads, then the loading state it hands over to',
@@ -231,6 +242,10 @@ export const CAPTURES = {
 	'photo-text-states': {
 		title: 'captures photo alt text on the edit page and in the dialog, and an own trip with no photos',
 		areas: ['detail', 'edit', 'trips'],
+	},
+	'edit-city-fallback': {
+		title: 'captures the city search on the edit page falling back to Open-Meteo when Photon fails, and both failing',
+		areas: ['edit', 'trips'],
 	},
 	'edit-city-limit': {
 		title: 'captures the edit page refusing an eleventh city',
@@ -278,7 +293,7 @@ export const CAPTURES = {
 	},
 	'detail-states': {
 		title: 'captures the detail page loading, not found, saved and with a long name',
-		areas: ['detail', 'edit', 'trips'],
+		areas: ['detail', 'edit', 'trips', 'travellers'],
 	},
 	'edit-save': {
 		title: 'captures saving, a failed save and a real save',

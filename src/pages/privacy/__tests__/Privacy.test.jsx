@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 
-import { CITY_SEARCH, RECAPTCHA } from '@/constants/api'
+import { CITY_SEARCH, CITY_SEARCH_FALLBACK, RECAPTCHA } from '@/constants/api'
 import { TEST_IDS } from '@/constants/test'
 import { ACCESSIBILITY, GLOBAL, PRIVACY_CONFIG } from '@/constants/ui'
 
@@ -96,6 +96,19 @@ describe('Privacy', () => {
 					name: 'OpenStreetMap contributors',
 				}),
 			).toHaveAttribute('href', CITY_SEARCH.ATTRIBUTION_URL)
+		})
+
+		it.each([
+			['Open-Meteo', CITY_SEARCH_FALLBACK.PROVIDER_URL],
+			['GeoNames', CITY_SEARCH_FALLBACK.DATA_URL],
+			['CC BY 4.0', CITY_SEARCH_FALLBACK.LICENCE_URL],
+		])('credits %s for the fallback city search', (name, href) => {
+			render(<Privacy />)
+
+			expect(screen.getByRole('link', { name })).toHaveAttribute(
+				'href',
+				href,
+			)
 		})
 
 		it('links to the privacy contact email', () => {

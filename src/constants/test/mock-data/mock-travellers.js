@@ -146,6 +146,19 @@ export const MOCK_PHOTON_TOKYO_RESPONSE = Object.freeze({
 	],
 })
 
+// Open-Meteo's answer for "tok", used when Photon fails
+export const MOCK_OPEN_METEO_TOKYO_RESPONSE = Object.freeze({
+	results: [
+		{
+			id: 1850147,
+			name: 'Tokyo',
+			admin1: 'Tokyo',
+			country: 'Japan',
+			feature_code: 'PPLC',
+		},
+	],
+})
+
 // The seeded first traveller's trip tags, for the filter and display tests
 export const MOCK_TRIP_TAGS = Object.freeze({
 	whoWith: TRIP_TAGS.COUPLE.id,

@@ -28,7 +28,7 @@ src/constants/
 ├── api/
 │   ├── index.js
 │   ├── databasePaths.js       # DATABASE_PATHS (Realtime Database paths, also read by scripts/)
-│   ├── endpoints.js           # API_DATABASE, SDK_METHOD_TYPE_URLS, CITY_SEARCH (Photon)
+│   ├── endpoints.js           # API_DATABASE, SDK_METHOD_TYPE_URLS, CITY_SEARCH (Photon), CITY_SEARCH_FALLBACK (Open-Meteo)
 │   ├── headers.js
 │   ├── messages.js
 │   └── status.js              # REQUEST_STATUS (thunk, message send and form send status)

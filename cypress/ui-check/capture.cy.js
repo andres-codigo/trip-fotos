@@ -10,7 +10,12 @@
 //   UI_CHECK_ONLY    comma-separated parts of capture ids or titles to run (for
 //                    example `city-filter`); cypress/impact.js names each capture.
 //                    It keeps the label's other captures and retakes its own
-import { API_DATABASE, DATABASE_PATHS } from '../../src/constants/api'
+import {
+	API_DATABASE,
+	CITY_SEARCH,
+	CITY_SEARCH_FALLBACK,
+	DATABASE_PATHS,
+} from '../../src/constants/api'
 import { MOCK_THREADS } from '../../src/constants/test/mock-data/mock-messages'
 import { conversationId } from '../../src/utils/conversationId'
 import {
@@ -114,6 +119,7 @@ import {
 	MOCK_NEW_YEAR_TRIP_DATES,
 	MOCK_LEGACY_CITIES,
 	MOCK_PHOTO_ALTS,
+	MOCK_OPEN_METEO_TOKYO_RESPONSE,
 } from '../../src/constants/test/mock-data/mock-travellers'
 import {
 	MOCK_PEOPLE,
@@ -298,6 +304,49 @@ const navigateInApp = (path) =>
 // times: 1, so a stub for a failure never also answers the real request after it
 const interceptOnce = (method, url, response) =>
 	cy.intercept({ method, url, times: 1 }, response)
+
+// Photon refuses, so the city search falls back to Open-Meteo, which answers with the given response
+const failPhoton = (fallbackResponse) => {
+	cy.intercept(
+		{ method: 'GET', hostname: new URL(CITY_SEARCH.URL).hostname },
+		{ statusCode: 503 },
+	).as('photon')
+	cy.intercept(
+		{ method: 'GET', hostname: new URL(CITY_SEARCH_FALLBACK.URL).hostname },
+		fallbackResponse,
+	).as('openMeteo')
+}
+
+// The fallback's results, the city picked from them, then both services failing
+const captureCityFallback = (path, name) =>
+	eachWidth((width) => {
+		visit(path)
+		failPhoton({ statusCode: 200, body: MOCK_OPEN_METEO_TOKYO_RESPONSE })
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.CITY_SEARCH)
+			.find(COMBOBOX_SELECTORS.INPUT)
+			.type('tok')
+		cy.wait(['@photon', '@openMeteo'])
+		cy.get(COMBOBOX_SELECTORS.OPTION).should('have.length', 1)
+		assertSettled()
+		freezeAnimation()
+		shot(`${name}-results-${width}`)
+
+		cy.get(COMBOBOX_SELECTORS.OPTION).first().click()
+		cy.contains(
+			TRAVELLER_REGISTRATION_FORM_SELECTORS.SELECTED_CITY,
+			MOCK_OPEN_METEO_TOKYO_RESPONSE.results[0].name,
+		).should('be.visible')
+		shot(`${name}-picked-${width}`)
+
+		failPhoton({ statusCode: 503 })
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.CITY_SEARCH)
+			.find(COMBOBOX_SELECTORS.INPUT)
+			.clear()
+			.type('osa')
+		cy.wait(['@photon', '@openMeteo'])
+		cy.contains(GLOBAL.CITY_SEARCH_TEXT.ERROR).should('be.visible')
+		shot(`${name}-error-${width}`)
+	})
 
 // Freezes CSS animation (the spinner and the progress bar's fill too) and the text caret so a capture is never a random frame
 const freezeAnimation = () => {
@@ -2836,6 +2885,10 @@ describe(`UI check capture (${LABEL})`, () => {
 			})
 		})
 
+		capture('register-city-fallback', () => {
+			captureCityFallback(PATHS.REGISTER, 'register-city-fallback')
+		})
+
 		capture('register-profile', () => {
 			eachWidth((width) => {
 				visit(PATHS.REGISTER)
@@ -3617,6 +3670,10 @@ describe(`UI check capture (${LABEL})`, () => {
 				freezeAnimation()
 				shot(`edit-city-limit-${width}`)
 			})
+		})
+
+		capture('edit-city-fallback', () => {
+			captureCityFallback(editTripPath, 'edit-city-fallback')
 		})
 
 		capture('own-trip', () => {
