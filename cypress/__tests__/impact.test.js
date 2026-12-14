@@ -20,6 +20,24 @@ describe('the impact manifest', () => {
 		expect(ids.sort()).toEqual(Object.keys(CAPTURES).sort())
 	})
 
+	// A capture that shows the Travellers list is retaken when the list changes, or main keeps an old shot of it
+	it('gives every capture that visits the Travellers list the travellers area', () => {
+		const script = fs.readFileSync(
+			path.join(root, 'cypress/ui-check/capture.cy.js'),
+			'utf8',
+		)
+		const blocks = script.split(/^\t\tcapture\(\s*'/m).slice(1)
+		const visiting = blocks
+			.filter((block) => /visit\(PATHS\.TRAVELLERS\)/.test(block))
+			.map((block) => block.match(/^[\w-]+/)[0])
+		const missing = visiting.filter(
+			(id) => !CAPTURES[id].areas.includes('travellers'),
+		)
+
+		expect(visiting.length).toBeGreaterThan(0)
+		expect(missing).toEqual([])
+	})
+
 	it('names every E2E spec, and nothing else', () => {
 		const specs = fs
 			.globSync('cypress/e2e/**/*.cy.js', { cwd: root })

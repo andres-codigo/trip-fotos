@@ -180,7 +180,10 @@ npm run firebase:rules
 # Start the Firebase emulators (Auth, Realtime Database, Storage) with the real rules
 npm run emulators
 
-# Reset the running emulators to the deterministic seed data (refuses to run without the emulator host variables)
+# Reset the running emulators to the deterministic seed data, in a second terminal; it refuses to run without the emulator hosts
+export FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+export FIREBASE_DATABASE_EMULATOR_HOST=127.0.0.1:9000
+export FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199
 npm run emulators:seed
 
 # Delete an account and its data on request, as Delete account does (see Setup > Service-account key)
@@ -256,8 +259,16 @@ The Auth, Realtime Database and Storage emulators run locally against the same r
 
 ```bash
 npm run emulators                 # Auth 9099, Database 9000, Storage 9199, UI http://127.0.0.1:4000
-npm run dev -- --mode emulators   # in a second terminal: the app against them
+
+# In a second terminal: load the seed data, then start the app against the emulators
+export FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+export FIREBASE_DATABASE_EMULATOR_HOST=127.0.0.1:9000
+export FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199
+npm run emulators:seed
+npm run dev -- --mode emulators
 ```
+
+Run them on Node 24, as the dev container does: the emulator tools refuse a newer Node. Log in as `standard@example.com` (no trip yet), `one@example.com` or `two@example.com` (travellers), all with the password `seed-password-1`.
 
 `--mode emulators` loads [`.env.emulators`](.env.emulators), which sets `VITE_USE_FIREBASE_EMULATORS` (the dev server, or a build made with `--mode emulators` as the E2E runner does; a Vercel build ignores it) and `VITE_DATABASE_NAMESPACE`. The namespace is added to every Realtime Database request as `?ns=`, because the emulator serves a request without one from a namespace that has no rules. **Never set either variable in Vercel.**
 

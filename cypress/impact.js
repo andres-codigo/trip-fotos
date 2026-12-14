@@ -104,7 +104,14 @@ export const CAPTURES = {
 	},
 	'verify-gate': {
 		title: 'captures the verify strip in every state and the notes in place of Register, Edit trip and the reply box for an unverified account',
-		areas: ['verifyGate', 'authentication', 'register', 'edit', 'messages'],
+		areas: [
+			'verifyGate',
+			'authentication',
+			'register',
+			'edit',
+			'messages',
+			'travellers',
+		],
 	},
 	'account-settings': {
 		title: 'captures Account settings verified and not, sending the link, the account menu unverified, and the change password form open, invalid, refused, saving and saved',
@@ -218,7 +225,7 @@ export const CAPTURES = {
 	},
 	'messages-states': {
 		title: 'captures the messages list and threads in every state, a real send and a real delete',
-		areas: ['messages'],
+		areas: ['messages', 'travellers'],
 	},
 	'messages-fallback': {
 		title: 'captures the Messages route fallback while its code loads, then the loading state it hands over to',
@@ -286,7 +293,7 @@ export const CAPTURES = {
 	},
 	'detail-states': {
 		title: 'captures the detail page loading, not found, saved and with a long name',
-		areas: ['detail', 'edit', 'trips'],
+		areas: ['detail', 'edit', 'trips', 'travellers'],
 	},
 	'edit-save': {
 		title: 'captures saving, a failed save and a real save',
