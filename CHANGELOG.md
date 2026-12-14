@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.2](https://github.com/andres-codigo/trip-fotos-react/compare/v0.35.1...v0.35.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* fall back to a second city search service when Photon is down ([#997](https://github.com/andres-codigo/trip-fotos-react/issues/997)) ([ccdfe3d](https://github.com/andres-codigo/trip-fotos-react/commit/ccdfe3d60efa11b82fe0cba990703b5976c3816a))
+
 ## [0.35.1](https://github.com/andres-codigo/trip-fotos-react/compare/v0.35.0...v0.35.1) (2026-12-13)
 
 
