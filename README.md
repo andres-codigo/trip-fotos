@@ -63,12 +63,12 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
+- A matching name: the code now lives at github.com/andres-codigo/trip-fotos, and search results describe the app itself rather than the course it began as
 - A shorter address: the app now lives at trip-fotos.vercel.app, old links and email links redirect there, and the browser tab and link previews read "Trip Fotos"
 - Steadier city search: when its usual service is down, Register and Edit trip search a second one, and the same city is never added to a trip twice
 - Tidier Travellers on a computer: when there is no Register button, Refresh sits at the end of the filter row instead of on a row of its own
 - Less clutter on Travellers and Messages: no page title repeating the nav, the unread count leads Messages, and on phones and tablets a pull refreshes Travellers in place of a Refresh button
 - Tidier long threads: a thread with new messages opens at the "New" divider with the newest message in full, the Messages page no longer scrolls past its footer, and "Try again" on an unsent message stays on one line
-- More private names: other travellers show as first name and surname initial ("Amara O.") when you are signed in too, and only you can read your own surname
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
