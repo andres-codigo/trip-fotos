@@ -13,12 +13,12 @@ const RULES = [
 	[/^jsconfig\.json$/, ALL],
 	// Repo tooling has Vitest tests but no UI, so no component tests or build
 	[/^(\.claude|\.github|scripts)\/.*\.m?js$/, ['lint', 'knip', 'vitest']],
-	// Vitest and Cypress component tests both run through the Vite config
 	// A syntax check is all workflow and action YAML has locally
 	[/^\.github\/(workflows|actions)\/.*\.ya?ml$/, ['yaml']],
 	// Read by .github/scripts/__tests__/drift.test.mjs (README.md is an accepted gap)
 	[/^(vercel\.json|firebase\/|\.env\.example$)/, ['vitest']],
-	[/^vite\.config\./, ['knip', 'vitest', 'ct', 'build']],
+	// Vitest and Cypress component tests both run through the Vite config, and ESLint lints it
+	[/^vite\.config\./, ['lint', 'knip', 'vitest', 'ct', 'build']],
 	[/^cypress\/e2e\//, ['lint', 'knip']],
 	// The /ui-check capture spec is selected only by UI_CHECK=true, so no gate runs it; its helpers have Vitest tests
 	[/^cypress\/ui-check\/(?!capture\.cy\.js$)/, ['lint', 'knip', 'vitest']],
@@ -28,7 +28,9 @@ const RULES = [
 	// The support helpers have Vitest tests alongside them
 	[/^cypress\/support\/utils\//, ['lint', 'knip', 'vitest', 'ct']],
 	[/^cypress\//, ['lint', 'knip', 'ct']],
-	[/^cypress\.config\./, ['knip', 'ct']],
+	[/^cypress\.config\./, ['lint', 'knip', 'ct']],
+	// ESLint runs Prettier, and the YAML gate is a Prettier check
+	[/^\.prettier(rc\.json|ignore)$/, ['lint', 'yaml']],
 	[/^knip\.json$/, ['knip']],
 	[/^(config\/|.*\.d\.ts$)/, ['lint', 'knip']],
 	[/^(index\.html|public\/)/, ['build']],
