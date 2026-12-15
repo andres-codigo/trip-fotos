@@ -122,6 +122,15 @@ describe('planGates', () => {
 	it('selects only the knip gate for its config', () =>
 		expect(planGates(['knip.json']).runArgs).toEqual(['knip']))
 
+	it.each([
+		['vite.config.js', ['lint', 'knip', 'vitest', 'ct', 'build']],
+		['cypress.config.js', ['lint', 'knip', 'ct', 'e2e']],
+		['.prettierrc.json', ['lint', 'yaml']],
+		['.prettierignore', ['lint', 'yaml']],
+	])('runs ESLint, which lints or formats it, for %s', (file, runArgs) =>
+		expect(planGates([file]).runArgs).toEqual(runArgs),
+	)
+
 	it('keeps the existing gates when YAML changes alongside code', () => {
 		expect(
 			planGates([

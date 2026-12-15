@@ -21,7 +21,7 @@ Domain detail lives in `.github/instructions/` (components, pages, store, styles
 
 ## Checks and finishing
 
-- `/verify` runs the gates the change can affect; run it once per commit, after every edit, never alongside the emulators or a capture. `/verify all` forces every gate, `/verify e2e` adds the emulator E2E suite.
+- `/verify` runs the gates the change can affect; run it once per commit, after every edit, never alongside the emulators or a capture. `/verify all` forces ESLint, knip, Vitest, component tests and the build, uncached; the workflow YAML check runs only for `.github/workflows/` or `.github/actions/` YAML, and E2E only with `/verify e2e` or a change that calls for it.
 - A change that can alter how the UI looks is checked in a real browser with `/ui-check` before `/verify` and before it merges; passing tests show no visual regression.
 - `/finish-pr` takes a passing change to a merged PR (squash by default; rebase-merge multi-commit PRs whose commits are individually meaningful; merge commits are disabled).
 - release-please sets the version from PR titles on `main`; never edit `version` by hand ([details](docs/ci-cd.md#8-release-please)).
