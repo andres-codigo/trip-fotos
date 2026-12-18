@@ -33,7 +33,7 @@ Domain detail lives in `.github/instructions/` (components, pages, store, styles
 
 ## Environment
 
-`.env` holds the Firebase config (keys in `.env.example`); the admin role is a Firebase custom claim (`npm run admin:claim`). `.env.emulators` (committed, no secrets) points the app at the local emulators (`npm run emulators`, then `npm run dev -- --mode emulators`); never set its `VITE_USE_FIREBASE_EMULATORS` or `VITE_DATABASE_NAMESPACE` in Vercel.
+`.env` holds the Firebase config (keys in `.env.example`). `.env.emulators` (committed, no secrets) points the app at the local emulators (`npm run emulators`, then `npm run dev -- --mode emulators`); never set its `VITE_USE_FIREBASE_EMULATORS` or `VITE_DATABASE_NAMESPACE` in Vercel.
 
 ## Things to avoid
 

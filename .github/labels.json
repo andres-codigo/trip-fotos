@@ -97,7 +97,7 @@
 				"src/services/firebase/**",
 				"firebase/**",
 				"firebase.json",
-				".firebaserc"
+				".firebaserc.example"
 			],
 			"exclude": ["**/__tests__/**", "**/*.test.*"]
 		},

@@ -21,6 +21,9 @@ dist
 # ENVIRONMENT
 .env
 
+# FIREBASE PROJECT ID (copy from .firebaserc.example)
+.firebaserc
+
 # FIREBASE SERVICE-ACCOUNT KEYS
 *service-account*.json
 *serviceAccount*.json
