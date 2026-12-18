@@ -69,7 +69,7 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 - Tidier Travellers on a computer: when there is no Register button, Refresh sits at the end of the filter row instead of on a row of its own
 - Less clutter on Travellers and Messages: no page title repeating the nav, the unread count leads Messages, and on phones and tablets a pull refreshes Travellers in place of a Refresh button
 - Tidier long threads: a thread with new messages opens at the "New" divider with the newest message in full, the Messages page no longer scrolls past its footer, and "Try again" on an unsent message stays on one line
-- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
+- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, AI guidance with drift checks for the code and the design system, and up-to-date dependencies; the code is now MIT-licensed
 
 **Blocked**
 
