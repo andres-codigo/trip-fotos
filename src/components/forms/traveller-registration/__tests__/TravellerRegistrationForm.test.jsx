@@ -1130,6 +1130,8 @@ describe('<TravellerRegistrationForm />', () => {
 			const scrollIntoView = vi.fn()
 			Element.prototype.scrollIntoView = scrollIntoView
 			const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+			// Below 1024px: jsdom's own window is 1024px wide
+			vi.stubGlobal('matchMedia', () => ({ matches: false }))
 			renderEdit({ focusPhotos: true })
 			expect(scrollIntoView).toHaveBeenCalledTimes(1)
 			expect(focus).toHaveBeenCalledWith({ preventScroll: true })

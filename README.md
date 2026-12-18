@@ -517,7 +517,7 @@ The app deploys to [Vercel](https://vercel.com/) from the GitHub repository, wit
 ## 🧯 Troubleshooting
 
 - **Issue**: `npm install` fails.
-    - **Solution**: Use Node.js 24 or later (see `.nvmrc`), with npm.
+    - **Solution**: Use Node.js 24.15 or later (see `.nvmrc`), with npm.
 
 - **Issue**: Firebase environment variables are not working.
     - **Solution**: Copy `.env.example` to `.env` in the project root and fill in the Firebase configuration values, then restart `npm run dev` (Vite reads `.env` only at start-up).
