@@ -110,7 +110,7 @@ Not covered by the spike, for #500 to confirm: the profile-update REST call (`${
 
 ## Phase 3 — deterministic seed (#501)
 
-`scripts/seed-emulators.mjs`, using `firebase-admin` (already a dependency) with `FIREBASE_AUTH_EMULATOR_HOST` / `FIREBASE_DATABASE_EMULATOR_HOST` set, so no service-account key is needed. The script refuses to run unless both host variables are set, so it can never write to the live project (`trip-fotos-react-18f70`):
+`scripts/seed-emulators.mjs`, using `firebase-admin` (already a dependency) with `FIREBASE_AUTH_EMULATOR_HOST` / `FIREBASE_DATABASE_EMULATOR_HOST` set, so no service-account key is needed. The script refuses to run unless both host variables are set, so it can never write to the live project (`your-project-id`):
 
 - Auth users: a **standard** user (not a traveller), two or more **traveller** users, an **admin** user (custom claim `admin: true`, replacing the manual `npm run admin:claim` step for tests)
 - RTDB: `travellers/` and `messages/` built from `src/constants/test/mock-data/` so Vitest, component and E2E share one data set. The data must satisfy the current `firebase/database.rules.json`: every image carries `width` and `height` (#459) and the description field is `tripDescription` (#458). `mock-travellers.js` already uses `tripDescription`; add image dimensions if its files lack them.

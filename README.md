@@ -69,7 +69,7 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 - Tidier Travellers on a computer: when there is no Register button, Refresh sits at the end of the filter row instead of on a row of its own
 - Less clutter on Travellers and Messages: no page title repeating the nav, the unread count leads Messages, and on phones and tablets a pull refreshes Travellers in place of a Refresh button
 - Tidier long threads: a thread with new messages opens at the "New" divider with the newest message in full, the Messages page no longer scrolls past its footer, and "Try again" on an unsent message stays on one line
-- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, AI guidance with drift checks for the code and the design system, and up-to-date dependencies; the code is now MIT-licensed
+- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, a Quick Start that runs with no Firebase account, steadier visual checks, Firebase rules deployed before the merge that needs them, AI guidance with drift checks for the code and the design system, and up-to-date dependencies; the code is now MIT-licensed
 
 **Blocked**
 
@@ -103,16 +103,26 @@ This project uses the following technologies:
 
 ## ⚡ Quick Start
 
-Requires [Node.js](https://nodejs.org/) 24 or later (see `.nvmrc`) and npm.
+Requires [Node.js](https://nodejs.org/) 24 (24.15 or later; see `.nvmrc`) and npm. The app also needs a Firebase backend: without one, every page shows "Something went wrong". The quickest is the local emulators, which need Java 21 but no Firebase account or `.env` file:
 
 ```bash
 git clone https://github.com/andres-codigo/trip-fotos
 cd trip-fotos
-npm install       # also installs Cypress and Vitest
-npm run dev       # http://localhost:3000
+npm install               # also installs Cypress and Vitest
+npm run emulators         # keep this running
 ```
 
-The app needs a Firebase project and a `.env` file first — see [Setup](#setup).
+Then, in a second terminal in the same folder:
+
+```bash
+export FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+export FIREBASE_DATABASE_EMULATOR_HOST=127.0.0.1:9000
+export FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199
+npm run emulators:seed
+npm run dev -- --mode emulators    # http://localhost:3000
+```
+
+Log in with a [seeded account](#firebase-emulators). To use your own Firebase project instead, follow [Setup](#setup) to create it and fill in `.env`, then run `npm run dev`.
 
 A [VS Code Dev Container](.devcontainer/devcontainer.json) is included. It bind-mounts `~/.gitconfig`, `~/.config/gh` and `~/.claude` from the host, so set those up first: a missing one becomes an empty placeholder and that tool is unauthenticated inside the container (Claude Code keeps its config inside `~/.claude` through `CLAUDE_CONFIG_DIR`, as a single-file mount breaks when it saves). It also mounts `~/.config/trip-fotos/keys` read-only at `/home/vscode/keys` for the [service-account key](#service-account-key), creating the host folder if it is missing. It also works from a terminal outside VS Code (`devcontainer exec --workspace-folder . bash`): the ports are published (the emulators listen on `0.0.0.0` in `firebase.json`, so a published port reaches them) and git authenticates through `gh`. It sets `BROWSER=none`, so `npm run dev` does not try to open a browser the container lacks; a rebuild applies a change to it.
 
@@ -230,7 +240,7 @@ npm run photos:cache-control [-- --write]
         - Under "Templates", set the action URL of the email address verification and password reset templates to `https://<your-domain>/auth/action`, and add that domain under "Settings" > "Authorised domains", so the links open the app's own page.
 
     - **Cloud Storage**
-        - Rules live in [`firebase/storage.rules`](firebase/storage.rules): signed-in users write only to their own `images/{uid}/` folder, and only JPEG, PNG, WebP or GIF photos under 2 MB (the app compresses each to about 1 MB first) (the app signs in through the Firebase Auth SDK, so uploads carry the user's ID token), and an admin (see [Admin Role](#admin-role)) can delete other travellers' photos.
+        - Rules live in [`firebase/storage.rules`](firebase/storage.rules): signed-in users write only to their own `images/{uid}/` folder, and only JPEG, PNG, WebP or GIF photos under 2 MB (the app compresses each to about 1 MB first) (the app signs in through the Firebase Auth SDK, so uploads carry the user's ID token).
 
 3. **Add Firebase to Your Web App**
     - Register your app in the Firebase Console.
@@ -240,7 +250,15 @@ npm run photos:cache-control [-- --write]
 
 #### Firebase Security Rules
 
-`firebase.json` points the Firebase CLI at `firebase/database.rules.json` and `firebase/storage.rules`, so the rules are versioned with the code. Edit them there, never in the Console, then deploy to the project in `.firebaserc`:
+`firebase.json` points the Firebase CLI at `firebase/database.rules.json` and `firebase/storage.rules`, so the rules are versioned with the code. Edit them there, never in the Console.
+
+The rules deploy to the project in `.firebaserc`, which is gitignored so that a clone has no default project. Copy the example and replace `your-project-id` with your Firebase project ID:
+
+```bash
+cp .firebaserc.example .firebaserc
+```
+
+Then deploy:
 
 ```bash
 npx firebase-tools login      # once
@@ -371,18 +389,6 @@ cp .env.example .env
 
 `.env` is gitignored — never commit it. When you add, rename or remove a variable, update `.env.example` and this table together.
 
-### Firebase Project Configuration File
-
-Create a `.firebaserc` file in the root directory with the following content:
-
-```json
-{
-	"projects": {
-		"default": "your-project-name"
-	}
-}
-```
-
 ### HTTPS for Local Development
 
 Optional: with a self-signed certificate in `certs/`, `npm run dev` serves over HTTPS; without one it falls back to HTTP, as in CI and on Vercel. See [docs/local-https.md](docs/local-https.md).
@@ -489,7 +495,8 @@ The app deploys to [Vercel](https://vercel.com/) from the GitHub repository, wit
 ├── .env                         # Environment variables (gitignored; copy from .env.example)
 ├── .env.emulators               # Environment variables for the local Firebase emulators (no secrets)
 ├── .env.example                 # Template listing every environment variable
-├── .firebaserc                  # Firebase project configuration
+├── .firebaserc                  # Your Firebase project ID for the rules deploy (gitignored; copy from .firebaserc.example)
+├── .firebaserc.example          # Template for .firebaserc
 ├── .gitignore                   # Git ignore rules
 ├── .npmrc                       # Configuration file for custom npm settings and registry options
 ├── .nvmrc                       # Specifies the Node.js version for Node Version Manager (nvm)
@@ -517,7 +524,7 @@ The app deploys to [Vercel](https://vercel.com/) from the GitHub repository, wit
 ## 🧯 Troubleshooting
 
 - **Issue**: `npm install` fails.
-    - **Solution**: Use Node.js 24.15 or later (see `.nvmrc`), with npm.
+    - **Solution**: Use Node.js 24 (24.15 or later; see `.nvmrc`), with npm.
 
 - **Issue**: Firebase environment variables are not working.
     - **Solution**: Copy `.env.example` to `.env` in the project root and fill in the Firebase configuration values, then restart `npm run dev` (Vite reads `.env` only at start-up).
