@@ -1006,11 +1006,7 @@ export const selectUploadProgress = createSelector(
 	(travellersState) => travellersState.uploadProgress,
 )
 
-export const {
-	setTravellerName,
-	setIsTraveller,
-	setTravellers,
-	setFetchTimestamp,
-	setUploadProgress,
-} = travellersSlice.actions
+export const { setTravellerName, setIsTraveller, setTravellers } =
+	travellersSlice.actions
+const { setFetchTimestamp, setUploadProgress } = travellersSlice.actions
 export default travellersSlice.reducer
