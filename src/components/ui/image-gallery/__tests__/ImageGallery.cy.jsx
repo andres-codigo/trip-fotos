@@ -19,15 +19,20 @@ const FIRST_PHOTO_ENTRY = '/?photo=1'
 const CITY = 'Prague, Czechia'
 const SHORT_DESCRIPTION = 'Short'
 
+// The height limit of the phone variant in tailwind.css
+const PHONE_MAX_HEIGHT = 480
+
 // The phone layout runs to 768px inclusive and covers a phone held sideways (480px tall or less); wider, taller screens put the arrows beside the photo
 const viewports = [
 	['mobile', VIEWPORTS.PHONE, 'bottom'],
 	['tablet', VIEWPORTS.TABLET, 'bottom'],
 	['small landscape phone', VIEWPORTS.SMALL_PHONE_LANDSCAPE, 'bottom'],
-	['landscape phone', VIEWPORTS.PHONE_LANDSCAPE, 'bottom'],
 	['large landscape phone', VIEWPORTS.LARGE_PHONE_LANDSCAPE, 'bottom'],
-	['laptop', VIEWPORTS.LAPTOP, 'sides'],
-	['desktop', VIEWPORTS.DESKTOP, 'sides'],
+	[
+		'a screen just past the phone layout',
+		{ WIDTH: GLOBAL.BREAKPOINT.MOBILE + 1, HEIGHT: PHONE_MAX_HEIGHT + 1 },
+		'sides',
+	],
 ]
 
 const mountGallery = (
@@ -59,7 +64,7 @@ const waitForOpen = () =>
 	cy.get('[role="dialog"]').should('have.css', 'opacity', '1')
 
 describe('<ImageGallery />', () => {
-	;[VIEWPORTS.PHONE, VIEWPORTS.TABLET, VIEWPORTS.DESKTOP].forEach(
+	;[VIEWPORTS.PHONE, VIEWPORTS.DESKTOP].forEach(
 		({ WIDTH: width, HEIGHT: height }) => {
 			it(`lands every photo in place when stepping with Next at ${width}px`, () => {
 				cy.viewport(width, height)

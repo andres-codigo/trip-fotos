@@ -6,28 +6,19 @@ import {
 import { VIEWPORTS } from '@/constants/config'
 import { GLOBAL } from '@/constants/ui'
 
-// The grid's breakpoints: one column, two from 640px, three from 1024px
-const COLUMNS = [
-	[GLOBAL.BREAKPOINT.SMALL - 1, 1],
-	[GLOBAL.BREAKPOINT.SMALL, 2],
-	[GLOBAL.BREAKPOINT.TABLET - 1, 2],
-	[GLOBAL.BREAKPOINT.TABLET, 3],
-]
-
 describe('<TravellersSkeleton />', () => {
-	COLUMNS.forEach(([width, columns]) => {
-		it(`lays the card skeletons out ${columns} across at ${width}px`, () => {
-			cy.viewport(width, VIEWPORTS.DESKTOP.HEIGHT)
-			cy.mount(<TravellersSkeleton />)
-			cy.get(TRAVELLERS_SKELETON_SELECTORS.LIST).should('be.visible')
-			cy.get(TRAVELLER_SKELETON_SELECTORS.ROOT).should(($cards) => {
-				const firstRow = [...$cards].filter(
-					(card) =>
-						card.getBoundingClientRect().top ===
-						$cards[0].getBoundingClientRect().top,
-				)
-				expect(firstRow).to.have.length(columns)
-			})
+	// The grid class is TravellersList's, whose spec checks every breakpoint
+	it('lays the card skeletons out 3 across from the desktop breakpoint', () => {
+		cy.viewport(GLOBAL.BREAKPOINT.TABLET, VIEWPORTS.DESKTOP.HEIGHT)
+		cy.mount(<TravellersSkeleton />)
+		cy.get(TRAVELLERS_SKELETON_SELECTORS.LIST).should('be.visible')
+		cy.get(TRAVELLER_SKELETON_SELECTORS.ROOT).should(($cards) => {
+			const firstRow = [...$cards].filter(
+				(card) =>
+					card.getBoundingClientRect().top ===
+					$cards[0].getBoundingClientRect().top,
+			)
+			expect(firstRow).to.have.length(3)
 		})
 	})
 

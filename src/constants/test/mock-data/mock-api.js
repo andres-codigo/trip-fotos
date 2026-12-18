@@ -2,13 +2,6 @@ import { API_DATABASE } from '../../api'
 import { MOCK_KEYS, MOCK_USER } from './mock-user'
 import { MOCK_TRIP_DATES } from './mock-travellers'
 
-// Error keys in the body of an Identity Toolkit response, which the Auth SDK turns into an auth/* code
-export const IDENTITY_TOOLKIT_ERRORS = Object.freeze({
-	EMAIL_EXISTS: 'EMAIL_EXISTS',
-	INVALID_LOGIN_CREDENTIALS: 'INVALID_LOGIN_CREDENTIALS',
-	TOO_MANY_ATTEMPTS_TRY_LATER: 'TOO_MANY_ATTEMPTS_TRY_LATER',
-})
-
 export const MOCK_API_RESPONSES = {
 	TRAVELLERS_RESPONSE: {
 		user1: {

@@ -93,18 +93,6 @@ Cypress.Commands.add('interceptLogin', (method, url) => {
 	cy.intercept(method, url).as('loginRequest')
 })
 
-// Intercept error login requests with a specific error message response
-Cypress.Commands.add('interceptLoginError', (method, url, message) => {
-	cy.intercept(method, url, {
-		statusCode: 400,
-		body: {
-			error: {
-				message,
-			},
-		},
-	}).as('loginErrorRequest')
-})
-
 ////
 // CITY SEARCH
 ////

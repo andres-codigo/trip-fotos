@@ -34,7 +34,7 @@ describe('useLogout', () => {
 		useNavigate.mockReturnValue(mockNavigate)
 	})
 
-	it('clears the name, dispatches logout and goes to the log in page', () => {
+	it('clears the name, dispatches logout, then goes to the log in page', () => {
 		const { result } = renderHook(() => useLogout(mockSetTravellerName))
 
 		result.current()
@@ -42,13 +42,6 @@ describe('useLogout', () => {
 		expect(mockSetTravellerName).toHaveBeenCalledWith('')
 		expect(mockDispatch).toHaveBeenCalledWith(logout())
 		expect(mockNavigate).toHaveBeenCalledWith(PATHS.AUTHENTICATION)
-	})
-
-	it('dispatches logout before navigating', () => {
-		const { result } = renderHook(() => useLogout(mockSetTravellerName))
-
-		result.current()
-
 		expect(mockDispatch.mock.invocationCallOrder[0]).toBeLessThan(
 			mockNavigate.mock.invocationCallOrder[0],
 		)

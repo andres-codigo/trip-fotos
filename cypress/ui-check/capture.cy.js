@@ -32,7 +32,6 @@ import {
 	COMMON_SELECTORS,
 	CONVERSATION_ROW_SELECTORS,
 	CONVERSATION_SKELETON_SELECTORS,
-	DIALOG_SELECTORS,
 	EDIT_TRIP_SELECTORS,
 	EMAIL_INPUT_SELECTORS,
 	ERROR_SUMMARY_SELECTORS,
@@ -4455,6 +4454,5 @@ describe(`UI check capture (${LABEL})`, () => {
 	})
 })
 
-// Referenced so a rename of these selectors fails here rather than silently
+// Referenced so a rename of this selector fails here rather than silently
 void COMBOBOX_SELECTORS
-void DIALOG_SELECTORS

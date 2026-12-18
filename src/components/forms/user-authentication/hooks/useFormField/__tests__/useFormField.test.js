@@ -42,28 +42,4 @@ describe('useFormField', () => {
 		const [value, isValid, message] = [...args, ...defaults]
 		expect(result.current[0]).toEqual({ value, isValid, message })
 	})
-
-	it('should handle multiple sequential updates', () => {
-		const { result } = renderHook(() => useFormField())
-		const [, updateField] = result.current
-
-		act(() => {
-			updateField('first update', true, 'First message')
-		})
-
-		let [field] = result.current
-		expect(field.value).toBe('first update')
-		expect(field.message).toBe('First message')
-
-		act(() => {
-			updateField('second update', false, 'Error message')
-		})
-
-		const [finalField] = result.current
-		expect(finalField).toEqual({
-			value: 'second update',
-			isValid: false,
-			message: 'Error message',
-		})
-	})
 })

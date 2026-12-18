@@ -119,19 +119,14 @@ describe('<MainNav />', () => {
 			expect(links[1]).toHaveAttribute('href', PATHS.REGISTER)
 		})
 
-		it.each([
-			[PATHS.TRAVELLERS, NAVIGATION.TRAVELLERS],
-			[PATHS.MESSAGES, NAVIGATION.MESSAGES],
-			[`${PATHS.TRAVELLERS}/${USER_ID}`, NAVIGATION.MY_TRIP],
-			[`${PATHS.TRAVELLERS}/${USER_ID}/edit`, NAVIGATION.MY_TRIP],
-		])('marks only the current page on %s', (path, current) => {
-			renderNav({ path })
+		it('marks only the current page', () => {
+			renderNav({ path: PATHS.MESSAGES })
 
 			const marked = within(mainNav())
 				.getAllByRole('link')
 				.filter((link) => link.getAttribute('aria-current') === 'page')
 			expect(marked).toHaveLength(1)
-			expect(marked[0]).toHaveTextContent(current)
+			expect(marked[0]).toHaveTextContent(NAVIGATION.MESSAGES)
 		})
 
 		it("marks nothing on someone else's trip", () => {

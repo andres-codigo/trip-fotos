@@ -40,7 +40,6 @@ export const TEST_IDS = {
 	},
 	AUTHENTICATION: {
 		CONTAINER: 'authentication-main-container',
-		INVALID_EMAIL_OR_PASSWORD: 'invalid-email-or-password-dialog',
 	},
 	REGISTER: {
 		CONTAINER: 'register-main-container',

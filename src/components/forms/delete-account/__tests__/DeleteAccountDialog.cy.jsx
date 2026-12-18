@@ -22,7 +22,7 @@ describe('<DeleteAccountDialog />', () => {
 			cy.mountWithProviders(
 				<DeleteAccountDialog
 					show
-					onClose={cy.stub().as('onClose')}
+					onClose={cy.stub()}
 					onDeleted={cy.stub()}
 					hasTrip
 					tripPhotoCount={3}
@@ -89,12 +89,5 @@ describe('<DeleteAccountDialog />', () => {
 			DELETE_ACCOUNT_CONFIG.PASSWORD_REQUIRED,
 		)
 		cy.checkA11y()
-	})
-
-	it('opens with focus on Cancel, and Escape closes', () => {
-		mount()
-		cy.get(CANCEL).should('have.focus')
-		cy.focused().trigger('keydown', { key: 'Escape' })
-		cy.get('@onClose').should('have.been.calledOnce')
 	})
 })

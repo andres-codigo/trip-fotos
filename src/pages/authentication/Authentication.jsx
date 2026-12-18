@@ -344,8 +344,7 @@ const Authentication = () => {
 					show={true}
 					isError={true}
 					title={GLOBAL.ERROR_DIALOG_TITLE}
-					onClose={handleError}
-					data-cy={TEST_IDS.AUTHENTICATION.INVALID_EMAIL_OR_PASSWORD}>
+					onClose={handleError}>
 					{error}
 				</BaseDialog>
 			)}
