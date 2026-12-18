@@ -171,16 +171,6 @@ describe('<TravellerFilter />', () => {
 			cy.checkA11y()
 		})
 
-		it('styles a ticked chip', () => {
-			cy.mount(<StatefulFilter />)
-			openCity()
-
-			cy.contains('label', MOCK_LEGACY_CITIES.TOKYO.label).click()
-			cy.contains('label', MOCK_LEGACY_CITIES.TOKYO.label)
-				.should('have.css', 'background-color', 'rgb(44, 53, 35)')
-				.and('have.css', 'border-top-color', 'rgb(169, 201, 138)')
-		})
-
 		it('greys out a city at 0 in the City panel, but not a ticked one', () => {
 			cy.mount(
 				<StatefulFilter

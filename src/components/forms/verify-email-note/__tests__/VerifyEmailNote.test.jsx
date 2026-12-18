@@ -78,19 +78,25 @@ describe('<VerifyEmailNote />', () => {
 		})
 	})
 
-	describe.each(['card', 'bar'])('%s statuses', (variant) => {
-		it('offers both links when idle, with no status line', () => {
-			renderNote(VERIFY_EMAIL_STATUS.IDLE, { variant })
-			fireEvent.click(queryLink(VERIFY_EMAIL_PROMPT_CONFIG.SEND_AGAIN))
-			fireEvent.click(queryLink(VERIFY_EMAIL_PROMPT_CONFIG.CHECK))
-			expect(resend).toHaveBeenCalledTimes(1)
-			expect(check).toHaveBeenCalledTimes(1)
-			expect(screen.queryByRole('status')).toBeNull()
-			expect(screen.queryByRole('alert')).toBeNull()
-		})
+	// The bar shares the card's status line and links, so it keeps one status of each kind
+	describe('statuses', () => {
+		it.each(['card', 'bar'])(
+			'%s offers both links when idle, with no status line',
+			(variant) => {
+				renderNote(VERIFY_EMAIL_STATUS.IDLE, { variant })
+				fireEvent.click(
+					queryLink(VERIFY_EMAIL_PROMPT_CONFIG.SEND_AGAIN),
+				)
+				fireEvent.click(queryLink(VERIFY_EMAIL_PROMPT_CONFIG.CHECK))
+				expect(resend).toHaveBeenCalledTimes(1)
+				expect(check).toHaveBeenCalledTimes(1)
+				expect(screen.queryByRole('status')).toBeNull()
+				expect(screen.queryByRole('alert')).toBeNull()
+			},
+		)
 
 		it('keeps focus in the note when a clicked link gives way to the busy line', () => {
-			renderNote(VERIFY_EMAIL_STATUS.IDLE, { variant })
+			renderNote(VERIFY_EMAIL_STATUS.IDLE)
 			const link = queryLink(VERIFY_EMAIL_PROMPT_CONFIG.CHECK)
 			link.focus()
 			fireEvent.click(link)
@@ -99,7 +105,7 @@ describe('<VerifyEmailNote />', () => {
 		})
 
 		it('says the link was sent and keeps the links', () => {
-			renderNote(VERIFY_EMAIL_STATUS.SENT, { variant })
+			renderNote(VERIFY_EMAIL_STATUS.SENT)
 			const status = screen.getByRole('status')
 			expect(status).toHaveTextContent(VERIFY_EMAIL_PROMPT_CONFIG.SENT)
 			expect(status).toHaveAttribute('data-cy', VERIFY_EMAIL_NOTE.MESSAGE)
@@ -111,7 +117,10 @@ describe('<VerifyEmailNote />', () => {
 			).toBeInTheDocument()
 		})
 
-		it.each(ERRORS)('alerts on %s and keeps the links', (status, copy) => {
+		it.each([
+			...ERRORS.map((row) => ['card', ...row]),
+			['bar', ...ERRORS[0]],
+		])('%s alerts on %s and keeps the links', (variant, status, copy) => {
 			renderNote(status, { variant })
 			const alert = screen.getByRole('alert')
 			expect(alert).toHaveTextContent(copy)
@@ -124,14 +133,19 @@ describe('<VerifyEmailNote />', () => {
 			).toBeInTheDocument()
 		})
 
-		it.each(BUSY)('replaces the links while %s', (status, label) => {
-			renderNote(status, { variant })
-			const busy = screen.queryByTestId(VERIFY_EMAIL_NOTE.BUSY)
-			expect(busy).toHaveTextContent(label)
-			expect(screen.getByRole('status')).toHaveTextContent(label)
-			expect(queryLink(VERIFY_EMAIL_PROMPT_CONFIG.SEND_AGAIN)).toBeNull()
-			expect(queryLink(VERIFY_EMAIL_PROMPT_CONFIG.CHECK)).toBeNull()
-			expect(screen.queryByRole('alert')).toBeNull()
-		})
+		it.each([...BUSY.map((row) => ['card', ...row]), ['bar', ...BUSY[0]]])(
+			'%s replaces the links while %s',
+			(variant, status, label) => {
+				renderNote(status, { variant })
+				const busy = screen.queryByTestId(VERIFY_EMAIL_NOTE.BUSY)
+				expect(busy).toHaveTextContent(label)
+				expect(screen.getByRole('status')).toHaveTextContent(label)
+				expect(
+					queryLink(VERIFY_EMAIL_PROMPT_CONFIG.SEND_AGAIN),
+				).toBeNull()
+				expect(queryLink(VERIFY_EMAIL_PROMPT_CONFIG.CHECK)).toBeNull()
+				expect(screen.queryByRole('alert')).toBeNull()
+			},
+		)
 	})
 })

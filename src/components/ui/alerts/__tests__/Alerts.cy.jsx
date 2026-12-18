@@ -11,22 +11,7 @@ const TYPE_COLOURS = {
 
 describe('<Alerts />', () => {
 	Object.keys(TYPE_COLOURS).forEach((type) => {
-		it(`draws the ${type} type with its token and on-colour ink`, () => {
-			cy.mount(
-				<Alerts
-					message={MESSAGE}
-					type={type}
-				/>,
-			)
-
-			cy.get(ALERT)
-				.should('have.css', 'background-color', TYPE_COLOURS[type])
-				.and('have.css', 'color', 'rgb(20, 19, 15)')
-		})
-	})
-
-	Object.keys(TYPE_COLOURS).forEach((type) => {
-		it(`has no axe violations for the ${type} type`, () => {
+		it(`draws the ${type} type with its token and on-colour ink, with no axe violations`, () => {
 			cy.mount(
 				<Alerts
 					message={MESSAGE}
@@ -35,8 +20,11 @@ describe('<Alerts />', () => {
 				/>,
 			)
 
-			// Axe measures colour contrast on what is painted, so wait for the fade-in to finish
-			cy.get(ALERT).should('have.css', 'opacity', '1')
+			cy.get(ALERT)
+				.should('have.css', 'background-color', TYPE_COLOURS[type])
+				.and('have.css', 'color', 'rgb(20, 19, 15)')
+				// Axe measures colour contrast on what is painted, so wait for the fade-in to finish
+				.and('have.css', 'opacity', '1')
 			cy.checkA11y()
 		})
 	})

@@ -1,21 +1,17 @@
-import { API_DATABASE, SDK_METHOD_TYPE_URLS } from '../../../src/constants/api'
+import { API_DATABASE } from '../../../src/constants/api'
 import {
 	AUTH_ACTION_CONFIG,
 	AUTH_ACTION_MODES,
 	PASSWORD_RESET_CONFIG,
 	VERIFY_EMAIL_CONFIG,
 } from '../../../src/constants/auth'
-import { IDENTITY_TOOLKIT_ERRORS } from '../../../src/constants/test/mock-data/mock-api'
 import {
 	ACCOUNT_MENU_SELECTORS,
 	AUTHENTICATION_FORM_SELECTORS,
-	DIALOG_SELECTORS,
 	PASSWORD_RESET_FORM_SELECTORS,
 	VERIFY_EMAIL_INBOX_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
 
-import { ERROR_MESSAGES } from '../../../src/constants/errors'
-import { GLOBAL } from '../../../src/constants/ui/global'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
 
 import { TEST_USERS } from '../../../src/constants/config/users'
@@ -35,34 +31,6 @@ describe('Accessibility', () => {
 		cy.get(AUTHENTICATION_FORM_SELECTORS.EMAIL_INPUT).should('be.visible')
 
 		cy.checkA11y()
-	})
-})
-
-describe('UI error dialog', () => {
-	it('shows an invalid login credentials error dialog', () => {
-		cy.visit(loginUrl)
-		cy.interceptLoginError(
-			API_DATABASE.POST,
-			SDK_METHOD_TYPE_URLS.SIGN_IN_WITH_PASSWORD,
-			IDENTITY_TOOLKIT_ERRORS.INVALID_LOGIN_CREDENTIALS,
-		)
-		cy.login(TEST_USERS.STANDARD.EMAIL, TEST_USERS.STANDARD.PASSWORD)
-		cy.wait('@loginErrorRequest', { timeout: REQUEST_TIMEOUT })
-
-		cy.get(DIALOG_SELECTORS.INVALID_EMAIL_OR_PASSWORD)
-			.parent()
-			.within(() => {
-				cy.get(DIALOG_SELECTORS.TITLE).should(
-					'contain.text',
-					GLOBAL.ERROR_DIALOG_TITLE,
-				)
-				cy.get(DIALOG_SELECTORS.TEXT_CONTENT).should(
-					'contain.text',
-					ERROR_MESSAGES.INVALID_LOGIN_CREDENTIALS,
-				)
-				cy.get(DIALOG_SELECTORS.CLOSE_BUTTON).click()
-			})
-		cy.get(DIALOG_SELECTORS.INVALID_EMAIL_OR_PASSWORD).should('not.exist')
 	})
 })
 

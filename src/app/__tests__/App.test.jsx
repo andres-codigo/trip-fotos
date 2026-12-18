@@ -435,6 +435,7 @@ describe('App', () => {
 			`${PATHS.TRAVELLERS}/abc123/contact`,
 			`${PATHS.TRAVELLERS}/abc123/edit`,
 			PATHS.MESSAGES,
+			PATHS.ACCOUNT,
 		])(
 			'redirects a logged-out visitor on %s to log in, then back',
 			async (path) => {

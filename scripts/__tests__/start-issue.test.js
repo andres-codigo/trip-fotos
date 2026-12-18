@@ -189,27 +189,30 @@ describe('start-issue script guard', () => {
 		)
 	})
 
-	it.each([
-		'--force',
-		'--force-with-lease',
-		'--method',
-		'-X',
-		'--repo',
-		"'-R'",
-		'--delete',
-		'--admin',
-		"'merge'",
-		"'close'",
-		"'reset'",
-		"'rm'",
-		'shell:',
-		'spawn',
-		'execSync',
-		'fetch(',
-		'eval(',
-		'process.env',
-	])('does not contain %s', (needle) => {
-		expect(source).not.toContain(needle)
+	it('contains no forcing, deleting, merging, shell or network call', () => {
+		const forbidden = [
+			'--force',
+			'--force-with-lease',
+			'--method',
+			'-X',
+			'--repo',
+			"'-R'",
+			'--delete',
+			'--admin',
+			"'merge'",
+			"'close'",
+			"'reset'",
+			"'rm'",
+			'shell:',
+			'spawn',
+			'execSync',
+			'fetch(',
+			'eval(',
+			'process.env',
+		]
+		expect(forbidden.filter((needle) => source.includes(needle))).toEqual(
+			[],
+		)
 	})
 
 	it('makes no network call of its own and never runs a shell command', () => {

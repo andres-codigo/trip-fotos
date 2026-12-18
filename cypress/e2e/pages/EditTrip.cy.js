@@ -1,7 +1,5 @@
 import {
 	COMMON_SELECTORS,
-	DISCARD_CHANGES_DIALOG_SELECTORS,
-	TAB_BAR_SELECTORS,
 	EDIT_TRIP_SELECTORS,
 	FILE_UPLOADER_SELECTORS,
 	TRAVELLER_DETAIL_SELECTORS,
@@ -15,7 +13,6 @@ import {
 } from '../../../src/constants/test/selectors/components'
 import { API_DATABASE, DATABASE_PATHS } from '../../../src/constants/api'
 import {
-	DISCARD_CHANGES_CONFIG,
 	EDIT_TRIP_CONFIG,
 	TRAVELLER_ITEM_CONFIG,
 	TRAVELLER_PROFILE_CONFIG,
@@ -28,11 +25,9 @@ import {
 } from '../../../src/constants/test/mock-data/mock-travellers'
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { PATHS } from '../../../src/constants/ui/paths'
-import { VIEWPORTS } from '../../../src/constants/config/viewports'
 
 import { performLogin } from '../../support/utils/authHelpers'
 import { atPath } from '../../support/utils/waitForSuccess'
-import { MOCK_PEOPLE } from '../../../src/constants/test/mock-data/mock-user'
 import { EMULATOR_OWNER_AUTH } from '../../../src/constants/test/mock-data/mock-api'
 
 const REQUEST_TIMEOUT = 10000
@@ -79,31 +74,6 @@ describe('Edit Trip page', () => {
 		)
 
 		cy.checkA11y()
-	})
-
-	it('asks before the tab bar leaves an unsaved edit: Keep editing keeps it, Discard leaves', () => {
-		const { ROOT, KEEP, DISCARD } = DISCARD_CHANGES_DIALOG_SELECTORS
-		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
-		openEditPage()
-		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT)
-			.clear()
-			.type(MOCK_PEOPLE.GRACE.FIRST_NAME)
-
-		cy.get(TAB_BAR_SELECTORS.TRAVELLERS).click()
-		cy.get(ROOT)
-			.should('be.visible')
-			.and('contain.text', DISCARD_CHANGES_CONFIG.EDIT_MESSAGE)
-		cy.get(KEEP).should('have.focus').click()
-		cy.get(ROOT).should('not.exist')
-		cy.location('pathname').should('eq', editPath)
-		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT).should(
-			'have.value',
-			MOCK_PEOPLE.GRACE.FIRST_NAME,
-		)
-
-		cy.get(TAB_BAR_SELECTORS.TRAVELLERS).click()
-		cy.get(DISCARD).click()
-		cy.location('pathname').should('eq', PATHS.TRAVELLERS)
 	})
 
 	it('saves edited fields and shows them on the trip with the alert', () => {

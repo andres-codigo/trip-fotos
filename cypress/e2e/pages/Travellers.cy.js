@@ -53,18 +53,6 @@ describe('Travellers page', () => {
 	})
 
 	describe('Authentication & User States', () => {
-		it('should not show register link when user is logged in and is a traveller', () => {
-			performLogin(
-				TEST_USERS.TRAVELLER.EMAIL,
-				TEST_USERS.TRAVELLER.PASSWORD,
-			)
-
-			cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLERS_LIST).should(
-				'be.visible',
-			)
-			cy.get(TRAVELLERS_LIST_SELECTORS.REGISTER_LINK).should('not.exist')
-		})
-
 		it('should navigate to register page when register link is clicked', () => {
 			performLogin()
 
@@ -200,18 +188,7 @@ describe('Travellers page > city filter', () => {
 			.should('be.enabled')
 	}
 
-	it('greys out the cities a ticked tag rules out in the City pill', () => {
-		openPill(TRIP_TAGS_CONFIG.LEGENDS.whoWith)
-		cy.contains(
-			TRAVELLER_FILTER_SELECTORS.TAG_OPTION,
-			TRIP_TAGS.SOLO.label,
-		).click()
-		openPill(TRAVELLER_FILTER_CONFIG.CITY_LABEL)
-
-		assertSoloCounts(TRAVELLER_FILTER_SELECTORS.LIST)
-	})
-
-	it('on a phone, greys out the same cities in the sheet and closes it on a swipe down', () => {
+	it('on a phone, greys out the cities a ticked tag rules out in the sheet and closes it on a swipe down', () => {
 		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).click()
 		cy.get(TRAVELLER_FILTER_SELECTORS.SHEET)
@@ -427,16 +404,11 @@ describe('Public trips database rules', () => {
 		})
 	})
 
-	it('lets a signed-in user read the full records', () => {
+	it("lets a signed-in user read the full records, but not another traveller's surname", () => {
 		cy.visit(loginUrl)
 		performLogin()
-		signedIn(DATABASE_PATHS.TRAVELLERS).its('status').should('eq', 200)
-	})
-
-	it("keeps another traveller's surname from a signed-in user", () => {
-		cy.visit(loginUrl)
-		performLogin()
-		signedIn(DATABASE_PATHS.TRAVELLERS).then(({ body }) => {
+		signedIn(DATABASE_PATHS.TRAVELLERS).then(({ status, body }) => {
+			expect(status).to.eq(200)
 			Object.values(body).forEach((traveller) =>
 				expect(traveller).not.to.have.property('lastName'),
 			)

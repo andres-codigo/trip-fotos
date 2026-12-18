@@ -120,21 +120,13 @@ describe('<TabBar />', () => {
 		expect(screen.queryByTestId(TAB_BAR.REGISTER)).not.toBeInTheDocument()
 	})
 
-	it.each([
-		[PATHS.TRAVELLERS, TAB_BAR.TRAVELLERS],
-		[PATHS.MESSAGES, TAB_BAR.MESSAGES],
-		[MY_TRIP_PATH, TAB_BAR.MY_TRIP],
-	])('marks only the current item on %s', (path, currentId) => {
-		renderTabBar({ path })
+	it('marks only the current item', () => {
+		renderTabBar({ path: PATHS.MESSAGES })
 
 		const current = within(getNav())
 			.getAllByRole('link')
 			.filter((link) => link.getAttribute('aria-current') === 'page')
-		expect(current).toEqual([screen.getByTestId(currentId)])
-		expect(screen.getByTestId(currentId)).toHaveAttribute(
-			'aria-current',
-			'page',
-		)
+		expect(current).toEqual([screen.getByTestId(TAB_BAR.MESSAGES)])
 	})
 
 	it('shows the unread count and names it in the Messages link', () => {

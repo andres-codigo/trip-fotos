@@ -16,7 +16,7 @@ import { API_ENDPOINTS } from '@/constants/api'
 
 ```javascript
 import { HEADER_SELECTORS } from '../../../src/constants/test/selectors/components'
-import { IDENTITY_TOOLKIT_ERRORS } from '../../../src/constants/test/mock-data/mock-api'
+import { EMULATOR_OWNER_AUTH } from '../../../src/constants/test/mock-data/mock-api'
 ```
 
 Keep domain constants (`auth`, `travellers`, `validation`) separate from UI constants (`ui`).
