@@ -51,3 +51,11 @@ npm run dev
 
 Visit [https://localhost:3000](https://localhost:3000) in your browser.
 You may see a browser warning about the self-signed certificate—this is expected for local development.
+
+<a id="troubleshooting"></a>
+
+## Troubleshooting
+
+- **`npm run dev` serves `http://`:** `certs/localhost.key` or `certs/localhost.crt` is missing, so the dev server falls back to HTTP without a warning. Generate them as above.
+- **"Your connection is not private":** normal for a self-signed certificate. Click "Advanced" and "Proceed" to continue.
+- **The error names an expired certificate (`NET::ERR_CERT_DATE_INVALID`):** the dev server is still using the old one. Generate a new one as above.

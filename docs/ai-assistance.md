@@ -41,7 +41,7 @@ Claude Code shares the Copilot guidance above rather than keeping its own copy, 
 ### Workspace-Level Instructions
 
 - **File**: `CLAUDE.md`
-- **Purpose**: Global rules — branches and issues, checks and finishing, README sync, environment, and pointers to detailed guidance (the stack, full script list and folder structure live in the README, not duplicated there, to keep the per-request context small). It imports `.github/copilot-instructions.md` with an `@` line, so Claude Code reads the shared coding conventions every session instead of a copy.
+- **Purpose**: Global rules — branches and issues, checks and finishing, README sync, environment, and pointers to detailed guidance (the stack, everyday scripts and folder structure live in the README, not duplicated there, to keep the per-request context small). It imports `.github/copilot-instructions.md` with an `@` line, so Claude Code reads the shared coding conventions every session instead of a copy.
 - **Usage**: Claude Code automatically reads this file at the start of every session in this repo.
 
 ### Domain-Specific Guidance

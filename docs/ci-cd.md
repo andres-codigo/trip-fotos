@@ -17,7 +17,7 @@ Every `uses:` in `.github/workflows` is pinned to a full commit SHA with the rel
 
 Runs `npm run vitest:coverage -- --run`, which executes the suite once with coverage — see [Scripts](../README.md#scripts) for other Vitest commands. The coverage report is uploaded only when the run fails, and kept for 7 days.
 
-It also runs the drift checks in `.github/scripts/__tests__/drift.test.mjs`, which fail when a route in `PATHS` is missing from the `vercel.json` rewrites, a collection the store requests has no rule in `firebase/database.rules.json`, or the README Scripts and Environment Variables sections drift from `package.json` and `.env.example`. The last three trigger paths exist because the drift test reads those files. A README-only change does not trigger the job (Markdown is excluded), so a script entry deleted from the README alone is caught on the next code change; field-level rules still need the manual check below.
+It also runs the drift checks in `.github/scripts/__tests__/drift.test.mjs`, which fail when a route in `PATHS` is missing from the `vercel.json` rewrites, a collection the store requests has no rule in `firebase/database.rules.json`, an npm script is missing from both the README Scripts section and [firebase.md](firebase.md#live-project-scripts) (or one they list is gone), or the README Environment Variables table drifts from `.env.example`. The last three trigger paths exist because the drift test reads those files. A README-only change does not trigger the job (Markdown is excluded), so a script entry deleted from the README alone is caught on the next code change; field-level rules still need the manual check below.
 
 ---
 
@@ -170,7 +170,7 @@ Epics skip step 3 and go from Backlog straight to In progress. Never run `start-
 
 Once the change passes `/verify` and the PR is ready for review:
 
-**Deploy order:** merging deploys the app (Vercel builds `main`), so a PR that changes `firebase/database.rules.json`, `firebase/storage.rules` or the data's shape gets its rules and data in first. Before step 2, deploy the rules with `npm run firebase:rules` (when the Firebase CLI is not signed in, give the user the `!` login line from the README's [Firebase Security Rules](../README.md#firebase-security-rules)) and confirm it printed "Deploy complete", then run the PR's migration or backfill dry, check its counts and run it with `-- --write` (as `npm run messages:migrate` did for message threads, and `npm run public-trips:backfill` for public trips), then merge. Rules go before the backfill: the new rules have to accept the old shape anyway, as the live app keeps writing it until the merge; the backfill runs through the Admin SDK, which the rules never block; and once it has written the new fields, the rules that know them are already live, so no client write to a backfilled record is refused (the old rules' `$other: false` refused the new fields when #895 (travel-style tags) merged before its deploy). The one exception is a rule that closes a path the live app still reads, such as the rule that closed `/travellers` to logged-out visitors: that deploy waits until the backfill has filled its replacement (see the README's [Public trips](../README.md#public-trips)).
+**Deploy order:** merging deploys the app (Vercel builds `main`), so a PR that changes `firebase/database.rules.json`, `firebase/storage.rules` or the data's shape gets its rules and data in first. Before step 2, deploy the rules with `npm run firebase:rules` (when the Firebase CLI is not signed in, give the user the `!` login line from [Deploying](firebase.md#deploying)) and confirm it printed "Deploy complete", then run the PR's migration or backfill dry, check its counts and run it with `-- --write` (as `npm run public-trips:backfill` did for public trips), then merge. Rules go before the backfill: the new rules have to accept the old shape anyway, as the live app keeps writing it until the merge; the backfill runs through the Admin SDK, which the rules never block; and once it has written the new fields, the rules that know them are already live, so no client write to a backfilled record is refused (the old rules' `$other: false` refused the new fields when #895 (travel-style tags) merged before its deploy). The one exception is a rule that closes a path the live app still reads, such as the rule that closed `/travellers` to logged-out visitors: that deploy waits until the backfill has filled its replacement (see [Rebuilding the public trips](firebase.md#public-trips)).
 
 1. Wait for the runs that marking it ready starts: for a few seconds `gh pr checks` still shows the draft-time runs as "skipping", which is not a pass. Run `node scripts/wait-for-ci.mjs <branch>` in the background straight after `gh pr ready` (Claude Code: `run_in_background`, so the session wakes once instead of polling turn by turn): it polls `gh run list` every 30s until every run created (or re-run) since a minute before it started is complete, then reads one run per workflow: the newest that ran outranks a skipped one the ready event started beside it, and a cancelled run a newer one replaced does not count, waits at least a minute so the ready event's runs are listed, prints one line naming any skipped workflows and exits 0 (all passed), 1 (a run failed, named with its run id) or 2 (no run started within 3 minutes, or 45 minutes passed). Pass `--since <ISO time>` when the ready event was longer ago. A push made just before `gh pr ready` starts draft-time runs that cancel the ready event's (shared concurrency group) and then skip, so after the last push wait until `gh run list --commit $(git rev-parse HEAD)` lists its runs as completed before marking ready. If the summary still names the test workflows as skipped, re-run the cancelled runs (`gh run rerun <id>`) and wait again: the script follows a re-run that started after `--since`, though its run was created before. Then check that every check passed (a skipped Dependabot job is fine; a test job that skips although the change touches its trigger paths is not). If a check fails, stop and report it.
 2. Squash-merge (or rebase-merge a multi-commit PR whose commits are individually meaningful) and delete the head branch, then delete the merged local branch.
@@ -204,7 +204,7 @@ gh project item-edit --project-id PVT_kwHOAybMeM4BCojE --id <item> --field-id <K
 The project's short description and README (Project > Settings) and its status updates are written by hand — no workflow touches them. Keep them current:
 
 - **Status update** — post one after a PR merges that ships user-visible work, closes a backlog item or changes the "Next up" list, and when the overall status changes (On track / At risk / Off track). Keep it to one or two sentences: what shipped and what is next.
-- **Project README** — edit it when the repo README's About, Features, Stack or Status sections change. Every PR refreshes the repo Status, so every PR also updates the Project README's **Recently shipped** line to match. Both carry the same 5–7 one-line, user-facing items, with no issue numbers, no test or process detail (developer tooling is one line) and no per-fix detail; replace the oldest or smallest when adding one, never append. It is edited with `gh`, outside git, so no PR diff shows it as missing: check it before marking the PR ready.
+- **Project README** — edit it when the repo README's About, Features, Stack or Status sections change. Every PR refreshes the repo Status, so every PR also updates the Project README's **Recently shipped** line to match. Both carry the same latest two or three one-line, user-facing items, with no issue numbers, no test or process detail and no per-fix detail; replace the oldest when adding one, never append, as `CHANGELOG.md` has the history. It is edited with `gh`, outside git, so no PR diff shows it as missing: check it before marking the PR ready.
 - **Short description** — edit it only if the app's purpose changes.
 
 ```bash
@@ -232,7 +232,7 @@ Fetch the current README first with `gh project view 2 --owner andres-codigo --f
 
 | Group  | Labels                                                                                                                                                   | Set by                                                      |
 | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Type   | `feature`, `fix`, `enhancement`, `refactor`, `docs`, `test`, `chore` (the [branch prefixes](../CLAUDE.md#branch-naming))                                 | Title or branch prefix — PR labeller and issue intake       |
+| Type   | `feature`, `fix`, `enhancement`, `refactor`, `docs`, `test`, `chore` (the [branch prefixes](../CLAUDE.md#branches-and-issues))                           | Title or branch prefix — PR labeller and issue intake       |
 | Area   | `ui`, `styling`, `redux/state`, `constants`, `utilities`, `firebase`, `assets`, `testing`, `documentation`, `dependencies`, `config`, `build/deployment` | Changed files — PR labeller; copied to the issue on merge   |
 | Status | `ready`, `in-progress`, `blocked`                                                                                                                        | You — see [Project Board Statuses](#project-board-statuses) |
 | Other  | `javascript`, `duplicate`, `script-reviewed`                                                                                                             | Dependabot / you                                            |
@@ -272,6 +272,18 @@ gh api -X POST repos/{owner}/{repo}/rulesets --input .github/rulesets/protect-ma
 gh api -X PUT repos/{owner}/{repo}/rulesets/<id> --input .github/rulesets/protect-main.json
 ```
 
+<a id="hosting-on-vercel"></a>
+
+## Hosting on Vercel
+
+Vercel deploys `main` from the GitHub repository, with the environment variables set in its dashboard. `vercel.json` controls how the production deployment responds:
+
+- **Route allow-list** — only the app's known routes (`/authentication`, `/auth/action`, `/travellers`, `/travellers/:id`, `/travellers/:id/contact` (redirects to the thread), `/travellers/:id/edit`, `/register`, `/messages`, `/messages/:conversationId`, `/account`, `/privacy`, `/404`) are rewritten to the single-page app. Any other path falls through to `public/404.html` with a real `404` status, so crawlers do not see soft 404s. **When you add a route to `PATHS`, add it to the `rewrites` source in `vercel.json` too**, or it will 404 on a hard refresh in production.
+- **Security headers** — `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` are set on every response. An enforced `Content-Security-Policy` limits scripts to the site itself and network requests to Firebase and the Photon and Open-Meteo city search. If you add a new third-party service (a CDN, an analytics provider or another Firebase product), add its origin to the matching directive in `vercel.json`, or the browser will block it. To trial a change safely, rename the header to `Content-Security-Policy-Report-Only` on a preview: violations are then logged to the console without blocking.
+- **Caching** — fingerprinted build output in `/assets/` is cached for a year as `immutable`; fonts are cached for a week.
+
+`public/` also holds `robots.txt`, `sitemap.xml`, `llms.txt`, `site.webmanifest` and `.well-known/security.txt`. These contain the production URL, so update them if the domain changes. `security.txt` has an `Expires` date that must be renewed before it passes.
+
 ## 🛠 Manual Triggers
 
 Some workflows, like the **Vitest test runner**, can be manually executed from the GitHub UI:
@@ -287,17 +299,17 @@ Some workflows, like the **Vitest test runner**, can be manually executed from t
 
 ## 📝 Summary Table
 
-| Workflow Name                     | File                                           | Tests Type       | Triggered On     |
-| --------------------------------- | ---------------------------------------------- | ---------------- | ---------------- |
-| Vitest - Run Unit Tests           | `.github/workflows/vitest-unit-tests.yml`      | Unit/Integration | Push/PR/Manual   |
-| Cypress - Run E2E Page Tests      | `.github/workflows/cypress-e2e.yml`            | E2E              | Push/PR/Manual   |
-| Cypress - Run Component Tests     | `.github/workflows/cypress-component.yml`      | Component        | Push/PR/Manual   |
-| GitHub - Auto Label Pull Requests | `.github/workflows/github-auto-label-prs.yml`  | Automation       | PR Target Events |
-| GitHub - Issue Intake             | `.github/workflows/github-issue-intake.yml`    | Automation       | Issue Events     |
-| GitHub - Project Item Lifecycle   | `.github/workflows/project-item-lifecycle.yml` | Automation       | PR Target Events |
-| GitHub - Label Sync               | `.github/workflows/github-label-sync.yml`      | Automation       | Push/Manual      |
-| Release - Release Please          | `.github/workflows/release-please.yml`         | Automation       | Push             |
-| Guard - start-issue script        | `.github/workflows/start-issue-guard.yml`      | Automation       | PR Events        |
+| Workflow Name                     | File                                           | Tests Type       | Triggered On        |
+| --------------------------------- | ---------------------------------------------- | ---------------- | ------------------- |
+| Vitest - Run Unit Tests           | `.github/workflows/vitest-unit-tests.yml`      | Unit/Integration | PR/Manual           |
+| Cypress - Run E2E Page Tests      | `.github/workflows/cypress-e2e.yml`            | E2E              | Push/PR/Manual      |
+| Cypress - Run Component Tests     | `.github/workflows/cypress-component.yml`      | Component        | PR/Manual           |
+| GitHub - Auto Label Pull Requests | `.github/workflows/github-auto-label-prs.yml`  | Automation       | PR Target Events    |
+| GitHub - Issue Intake             | `.github/workflows/github-issue-intake.yml`    | Automation       | Issue Events/Manual |
+| GitHub - Project Item Lifecycle   | `.github/workflows/project-item-lifecycle.yml` | Automation       | PR Target Events    |
+| GitHub - Label Sync               | `.github/workflows/github-label-sync.yml`      | Automation       | Push/Manual         |
+| Release - Release Please          | `.github/workflows/release-please.yml`         | Automation       | Push                |
+| Guard - start-issue script        | `.github/workflows/start-issue-guard.yml`      | Automation       | PR Events           |
 
 ---
 
