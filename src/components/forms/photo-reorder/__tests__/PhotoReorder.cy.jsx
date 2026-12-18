@@ -10,10 +10,12 @@ const photoUrl = (colour) =>
 		`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="${colour}"/></svg>`,
 	)}`
 
+const LONG_NAME = 'A long description that runs past the width of the row'
+
 const PHOTOS = [
 	[MOCK_PHOTO_ALTS.CHARLES_BRIDGE_AT_SUNRISE, '#7a8f5c', false],
 	[MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE, '#c9a46b', false],
-	['A long description that runs past the width of the row', '#5c7a8f', true],
+	[LONG_NAME, '#5c7a8f', true],
 ].map(([name, colour, isNew], index) => ({
 	key: `photo-${index}`,
 	name,
@@ -32,10 +34,8 @@ const mountAndOpen = (width, onApply = cy.stub()) => {
 	cy.get(PHOTO_REORDER_SELECTORS.BUTTON).click()
 }
 
-const rowNames = () =>
-	cy
-		.get(PHOTO_REORDER_SELECTORS.ROW)
-		.then(($rows) => [...$rows].map((row) => row.textContent))
+// Retries, so the check waits for the re-render a drop or a move starts
+const row = (index) => cy.get(PHOTO_REORDER_SELECTORS.ROW).eq(index)
 
 describe('<PhotoReorder />', () => {
 	it('opens a bottom sheet up to 768px, with no axe violations', () => {
@@ -96,10 +96,8 @@ describe('<PhotoReorder />', () => {
 		const onApply = cy.stub().as('apply')
 		mountAndOpen(VIEWPORTS.PHONE.WIDTH, onApply)
 		cy.dragReorderGrip(2, -140)
-		rowNames().then((names) => {
-			expect(names[0]).to.contain('A long description')
-			expect(names[1]).to.contain(MOCK_PHOTO_ALTS.CHARLES_BRIDGE)
-		})
+		row(0).should('contain.text', LONG_NAME)
+		row(1).should('contain.text', MOCK_PHOTO_ALTS.CHARLES_BRIDGE)
 		cy.get(PHOTO_REORDER_SELECTORS.GRIP).eq(0).should('have.focus')
 		cy.get(PHOTO_REORDER_SELECTORS.STATUS).should(
 			'contain.text',
@@ -121,9 +119,7 @@ describe('<PhotoReorder />', () => {
 		cy.get(PHOTO_REORDER_SELECTORS.GRIP)
 			.eq(0)
 			.trigger('pointerup', { pointerId: 1 })
-		rowNames().then((names) => {
-			expect(names[0]).to.contain(MOCK_PHOTO_ALTS.CHARLES_BRIDGE)
-		})
+		row(0).should('contain.text', MOCK_PHOTO_ALTS.CHARLES_BRIDGE)
 		cy.get(PHOTO_REORDER_SELECTORS.SHEET).should('be.visible')
 	})
 
@@ -136,9 +132,7 @@ describe('<PhotoReorder />', () => {
 			.should('have.length', 2)
 		cy.checkA11y()
 		cy.get(PHOTO_REORDER_SELECTORS.MAKE_COVER).click()
-		rowNames().then((names) => {
-			expect(names[0]).to.contain('A long description')
-		})
+		row(0).should('contain.text', LONG_NAME)
 		cy.get(PHOTO_REORDER_SELECTORS.GRIP)
 			.eq(0)
 			.should('have.focus')
@@ -148,8 +142,6 @@ describe('<PhotoReorder />', () => {
 		cy.get(PHOTO_REORDER_SELECTORS.MOVE_TO_END)
 			.should('have.focus')
 			.type('{enter}')
-		rowNames().then((names) => {
-			expect(names[2]).to.contain('A long description')
-		})
+		row(2).should('contain.text', LONG_NAME)
 	})
 })

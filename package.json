@@ -54,11 +54,11 @@
 		"@eslint/js": "^9.39.5",
 		"@testing-library/jest-dom": "^7.0.1",
 		"@testing-library/react": "^16.3.3",
-		"@vitejs/plugin-react": "^6.2.1",
-		"@vitest/coverage-v8": "^5.1.0",
+		"@vitejs/plugin-react": "^6.3.1",
+		"@vitest/coverage-v8": "^5.1.2",
 		"@vitest/eslint-plugin": "^1.6.28",
-		"axe-core": "^4.14.0",
-		"cypress": "^16.2.1",
+		"axe-core": "^4.14.1",
+		"cypress": "^16.6.0",
 		"dotenv": "^18.0.9",
 		"eslint": "^9.39.5",
 		"eslint-config-prettier": "^10.1.8",
@@ -79,7 +79,7 @@
 		"react-router-dom": "^7.18.8",
 		"vite": "^8.4.4",
 		"vite-bundle-visualizer": "^1.2.1",
-		"vitest": "^5.1.0"
+		"vitest": "^5.1.2"
 	},
 	"engines": {
 		"node": ">=24.0.0"
@@ -96,8 +96,8 @@
 	},
 	"allowScripts": {
 		"@parcel/watcher@2.6.0": true,
-		"cypress@16.2.1": true,
 		"protobufjs@7.6.6": true,
-		"@firebase/util@1.15.4": true
+		"@firebase/util@1.15.4": true,
+		"cypress@16.6.0": true
 	}
 }
