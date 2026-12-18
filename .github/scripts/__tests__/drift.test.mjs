@@ -129,9 +129,7 @@ describe('AI guidance files', () => {
 	})
 
 	it('points a path-scoped rule at every instructions file', () => {
-		const rules = list('.claude/rules', /\.md$/)
-			.map(read)
-			.join('\n')
+		const rules = list('.claude/rules', /\.md$/).map(read).join('\n')
 		const unpointed = list('.github/instructions', /\.md$/).filter(
 			(file) => !rules.includes(file),
 		)
