@@ -212,6 +212,8 @@ describe('<TravellerDetail />', () => {
 		beforeEach(() => {
 			scrollIntoView.mockClear()
 			Element.prototype.scrollIntoView = scrollIntoView
+			// Below 1024px unless a test says otherwise: jsdom's window is 1024px wide
+			vi.stubGlobal('matchMedia', () => ({ matches: false }))
 		})
 
 		afterEach(() => {
