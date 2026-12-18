@@ -29,7 +29,7 @@ Domain detail lives in `.github/instructions/` (components, pages, store, styles
 
 ## README
 
-`README.md` is the user-facing source of truth for setup, scripts and structure, and stays a summary with detail in `docs/`. Update it in the same change as any user-facing feature, any new, renamed or removed top-level or `src/` folder, or any change to its About, Features, Stack or Status sections. Script, env, workflow and guidance-file changes load the full list from `.claude/rules/readme-sync.md`.
+`README.md` is a summary for visitors and new developers (about 2,000 to 2,500 words), with detail in `docs/`: a change adds a line there at most, and the rest goes in the matching doc. Update it in the same change as any user-facing feature, any new, renamed or removed top-level or `src/` folder, or any change to its About, Features, Stack or Status sections. Script, env, workflow and guidance-file changes load the full list from `.claude/rules/readme-sync.md`.
 
 ## Environment
 

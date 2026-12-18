@@ -43,7 +43,7 @@ src/constants/
 │   └── messages.js
 ├── firebase/
 │   ├── index.js               # FIREBASE (env-based config)
-│   └── storage.js             # STORAGE_CACHE_CONTROL (also read by scripts/)
+│   └── storage.js             # STORAGE_CACHE_CONTROL
 ├── redux/
 │   └── index.js               # TRAVELLERS_, MESSAGES_ and AUTHENTICATION_ACTION_TYPES
 ├── test/

@@ -6,7 +6,7 @@ applyTo: '{.github/workflows/**,.github/scripts/**,scripts/**}'
 
 # CI and Scripts Guidance
 
-[docs/ci-cd.md](../../docs/ci-cd.md) describes every workflow. Keep it, its Summary Table and the README Testing and CI table in step with any workflow you add, rename or retrigger.
+[docs/ci-cd.md](../../docs/ci-cd.md) describes every workflow. Keep it and its Summary Table in step with any workflow you add, rename or retrigger.
 
 ## Workflows
 
@@ -20,4 +20,4 @@ applyTo: '{.github/workflows/**,.github/scripts/**,scripts/**}'
 - Tests for `scripts/` and `.github/scripts/` live in each folder's `__tests__/` (Vitest). Give a script with logic of its own a test, and update the test in the same change as the script.
 - `scripts/start-issue.mjs` runs without a permission prompt. A change to it or its test fails the `start-issue-guard` check until the maintainer reviews it and adds the `script-reviewed` label ([details](../../docs/ci-cd.md#start-issue-script-guard)).
 - A script that reads or writes the database takes its paths from `src/constants/api/databasePaths.js`, imported by that file path: it reads no env, so plain Node loads it, where the `api` barrel does not. The keys of a nested tree the seed writes (`conversations: { … }`) are the data's shape and stay literal.
-- A script that writes to the live project (migrations, backfills, account fixes) runs dry by default, prints what it would change and writes only with `-- --write`. Give it an `npm run` entry and a line in the README Scripts section.
+- A script that writes to the live project (migrations, backfills, account fixes) runs dry by default, prints what it would change and writes only with `-- --write`. Give it an `npm run` entry and a line in [docs/firebase.md](../../docs/firebase.md#live-project-scripts).

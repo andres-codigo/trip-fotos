@@ -43,11 +43,16 @@ describe('database requests and database.rules.json', () => {
 	})
 })
 
-describe('README and package.json', () => {
+describe('README, docs/firebase.md and package.json', () => {
 	const readme = read('README.md')
 
-	it('documents every npm script in the Scripts section', () => {
-		const section = readme.split('## 🎯 Scripts')[1].split('\n## ')[0]
+	it('documents every npm script in the README Scripts section or the live project scripts', () => {
+		const section = [
+			readme.split('## 🎯 Scripts')[1].split('\n## ')[0],
+			read('docs/firebase.md')
+				.split('## Live Project Scripts')[1]
+				.split('\n## ')[0],
+		].join('\n')
 		const documented = new Set(
 			[...section.matchAll(/^npm run ([\w:-]+)/gm)].map((m) => m[1]),
 		)

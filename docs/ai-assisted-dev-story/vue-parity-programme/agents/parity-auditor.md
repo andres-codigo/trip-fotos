@@ -7,4 +7,4 @@ model: sonnet
 
 > **Archived.** Retired after the Vue parity epic (#274) closed in #291. Paths in this file refer to where it lived while active (`.claude/…`, `.github/agents/…`); see [the case study](../README.md) for context.
 
-The workflow for this agent is shared with GitHub Copilot so both tools stay in step. Before doing anything else, read [.github/agents/parity-auditor.agent.md](../../.github/agents/parity-auditor.agent.md) and follow its workflow steps and notes exactly, including the `.github/instructions/*.instructions.md` files it references.
+The workflow for this agent is shared with GitHub Copilot so both tools stay in step. Before doing anything else, read [.github/agents/parity-auditor.agent.md](parity-auditor.agent.md) and follow its workflow steps and notes exactly, including the `.github/instructions/*.instructions.md` files it references.

@@ -31,8 +31,6 @@ describe('adminKeyProblem', () => {
 describe.each([
 	['delete-account.mjs', ['someone@example.com']],
 	['backfill-public-trips.mjs', []],
-	['migrate-messages-to-threads.mjs', []],
-	['mark-accounts-verified.mjs', []],
 ])('%s', (script, args) => {
 	it('stops before Firebase when the key file is missing, saying where to save it', async () => {
 		const error = await runScript(script, args).catch((failure) => failure)
