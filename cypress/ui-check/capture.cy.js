@@ -2323,9 +2323,21 @@ describe(`UI check capture (${LABEL})`, () => {
 							).to.be.lessThan(1),
 					)
 				}
+				// Each click waits for the track to settle, as a click while it still scrolls is lost
 				const next = (times) =>
 					Cypress._.times(times, () =>
-						cy.get(COMMON_SELECTORS.IMAGE_GALLERY_NEXT).click(),
+						cy
+							.get(COMMON_SELECTORS.IMAGE_GALLERY_COUNTER)
+							.invoke('text')
+							.then((text) => {
+								const [shown, count] = text
+									.split(' of ')
+									.map(Number)
+								cy.get(
+									COMMON_SELECTORS.IMAGE_GALLERY_NEXT,
+								).click()
+								settleOn(shown, count)
+							}),
 					)
 
 				forcePseudo(closeButton, ['focus', 'focus-visible'], {
