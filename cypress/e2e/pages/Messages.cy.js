@@ -10,10 +10,7 @@ import {
 	TOP_NAVIGATION_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
 import { PAGE_SELECTORS } from '../../../src/constants/test/selectors/pages'
-import {
-	MOCK_THREADS,
-	MOCK_MESSAGE_TEXT,
-} from '../../../src/constants/test/mock-data/mock-messages'
+import { MOCK_THREADS } from '../../../src/constants/test/mock-data/mock-messages'
 import { MESSAGES_CONFIG } from '../../../src/constants/travellers'
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { PATHS } from '../../../src/constants/ui/paths'
@@ -496,19 +493,6 @@ describe('Conversation database rules', () => {
 					),
 					token,
 				)
-					.its('status')
-					.should('be.oneOf', [401, 403]),
-			)
-		})
-
-		it('refuses a new message in the old inbox', () => {
-			signedInToken().then((token) =>
-				write(API_DATABASE.POST, DATABASE_PATHS.INBOX(OTHER()), token, {
-					senderId: ME(),
-					message: MOCK_MESSAGE_TEXT,
-					createdAt: API_DATABASE.SERVER_TIMESTAMP,
-					read: false,
-				})
 					.its('status')
 					.should('be.oneOf', [401, 403]),
 			)

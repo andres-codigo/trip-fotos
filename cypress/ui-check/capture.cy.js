@@ -67,6 +67,7 @@ import {
 // A namespace import, so a main run, whose constants have no pill selectors yet, still loads the spec
 import * as COMPONENT_SELECTORS from '../../src/constants/test/selectors/components'
 import {
+	AUTHENTICATION_SELECTORS,
 	PAGE_NOT_FOUND_SELECTORS,
 	PAGE_SELECTORS,
 } from '../../src/constants/test/selectors/pages'
@@ -872,6 +873,13 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(LOGIN_SIGNUP_TOGGLE_LINK).should('be.disabled')
 				freezeAnimation()
 				shot(`login-busy-${width}`)
+
+				visit(PATHS.AUTHENTICATION)
+				cy.get(EMAIL_INPUT).type(TEST_USERS.TRAVELLER.EMAIL)
+				cy.get(PASSWORD_INPUT).type('not-the-password')
+				cy.get(LOGIN_SIGNUP_SUBMIT_BUTTON).click()
+				openDialog(AUTHENTICATION_SELECTORS.ERROR_DIALOG)
+				shot(`login-refused-${width}`)
 
 				// Email typo hint: on leaving the field, keyboard on Use it, then applied
 				visit(PATHS.AUTHENTICATION)

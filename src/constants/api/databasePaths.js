@@ -20,6 +20,4 @@ export const DATABASE_PATHS = Object.freeze({
 	LEGACY_MESSAGES: (uid) => `legacyMessages/${uid}`,
 	LEGACY_MESSAGE: (uid, id) => `legacyMessages/${uid}/${id}`,
 	MESSAGE_SENT_AT: (uid) => `messageSentAt/${uid}`,
-	// The inboxes before conversations, now empty: the rules tests check they stay closed
-	INBOX: (uid) => `messages/${uid}`,
 })

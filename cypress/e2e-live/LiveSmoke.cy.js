@@ -10,11 +10,11 @@ const REQUEST_TIMEOUT = 10000
 // Read-only: catches drift the emulators cannot (keys, console settings, deployed rules, real token signing)
 describe('Live smoke', () => {
 	it('signs in and reads the travellers list', () => {
+		performLogin()
+		// After the login, so the alias cannot catch the load from performLogin's own visit, which this visit cancels when it is still in flight
 		cy.intercept('GET', `**/${DATABASE_PATHS.TRAVELLERS}.json*`).as(
 			'getTravellers',
 		)
-
-		performLogin()
 		cy.visit(PATHS.TRAVELLERS)
 
 		cy.wait('@getTravellers', { timeout: REQUEST_TIMEOUT })

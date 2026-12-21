@@ -27,7 +27,7 @@ The script deploys as the account `firebase login` signed in, never the [service
 - **Public trips:** logged-out visitors read only `/publicTrips`, a summary of each trip (first name and last initial, the trip's title, the first 200 characters of the description, cities, trip dates and the first three photos). The full `/travellers` records need sign-in. The app writes both in one update, so they stay in step.
 - **Verified email:** only an account with a verified email can write a trip, upload photos or send a message.
 - **Messages:** messages live in `/conversations`, with a per-traveller summary in `/userConversations`. Only the two members can read a conversation. A message of up to 1,000 characters is accepted only from a signed-in traveller writing as themselves (`senderId`) with the server's time, at most one every 10 seconds (`messageSentAt`), together with both members' summaries in the same update, and is never edited. Each traveller alone sets their own `readAt` and `clearedAt`.
-- **Older messages:** email-only messages from before conversations sit in `/legacyMessages` (read-only). The older `/messages` inboxes are empty and accept no new messages.
+- **Older messages:** email-only messages from before conversations sit in `/legacyMessages` (read-only).
 
 ### What the Storage rules enforce
 

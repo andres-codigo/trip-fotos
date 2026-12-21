@@ -246,13 +246,18 @@ describe('App', () => {
 	})
 
 	describe('Verify email strip', () => {
-		it.each([PATHS.TRAVELLERS, PATHS.MESSAGES, `${PATHS.TRAVELLERS}/u1`])(
+		it.each([
+			[PATHS.TRAVELLERS, 'TravellersPage'],
+			[PATHS.MESSAGES, 'MessagesPage'],
+			[`${PATHS.TRAVELLERS}/u1`, 'TravellerDetailPage'],
+		])(
 			'shows under the header for an unverified signed-in user on %s',
-			(path) => {
+			async (path, page) => {
 				setAuthState({ userId: 'u1', emailVerified: false })
 
 				renderAt(path)
 
+				expect(await screen.findByText(page)).toBeInTheDocument()
 				expect(
 					screen
 						.getByText('Header')
@@ -264,17 +269,18 @@ describe('App', () => {
 		)
 
 		it.each([
-			PATHS.REGISTER,
-			`${PATHS.TRAVELLERS}/u1/edit`,
-			`${PATHS.MESSAGES}/u1_u2`,
-			PATHS.AUTH_ACTION,
-			PATHS.AUTHENTICATION,
-			PATHS.ACCOUNT,
-		])('leaves it to the page on %s', (path) => {
+			[PATHS.REGISTER, 'RegisterPage'],
+			[`${PATHS.TRAVELLERS}/u1/edit`, 'EditTripPage'],
+			[`${PATHS.MESSAGES}/u1_u2`, 'MessagesPage'],
+			[PATHS.AUTH_ACTION, 'AuthActionPage'],
+			[PATHS.AUTHENTICATION, 'UserAuthPage'],
+			[PATHS.ACCOUNT, 'AccountPage'],
+		])('leaves it to the page on %s', async (path, page) => {
 			setAuthState({ userId: 'u1', emailVerified: false })
 
 			renderAt(path)
 
+			expect(await screen.findByText(page)).toBeInTheDocument()
 			expect(
 				screen.queryByText('VerifyEmailStrip'),
 			).not.toBeInTheDocument()

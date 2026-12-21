@@ -344,7 +344,8 @@ const Authentication = () => {
 					show={true}
 					isError={true}
 					title={GLOBAL.ERROR_DIALOG_TITLE}
-					onClose={handleError}>
+					onClose={handleError}
+					data-cy={TEST_IDS.AUTHENTICATION.ERROR_DIALOG}>
 					{error}
 				</BaseDialog>
 			)}
