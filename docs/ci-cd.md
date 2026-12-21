@@ -142,12 +142,12 @@ An issue body has a **Scope** checklist and a **Done when** list. When the work 
 
 ### Findings batches
 
-A finding met while working (see "Raise findings as they are found" in `.github/copilot-instructions.md`) that the user files for later goes into one of two batches, never an issue of its own:
+A finding met while working (see "Raise findings as they are found" in `.github/copilot-instructions.md`) that the user files for later goes into one of two lists in Claude Code's memory, never an issue of its own:
 
-- **Visual batch**: anything that changes how the app looks. One `fix/` or `enhancement/` issue and PR, with `/ui-check`; the issue links the design system and lists any redraw as a step, as filing never edits it.
-- **Refactor batch**: code, docs and tooling with no visible change. One `refactor/` issue and PR, no `/ui-check`.
+- **Visual list**: anything that changes how the app looks. Its batch is one `fix/` or `enhancement/` issue and PR, with `/ui-check`; the issue links the design system and lists any redraw as a step, as filing never edits it.
+- **Refactor list**: code, docs and tooling with no visible change. Its batch is one `refactor/` issue and PR, no `/ui-check`.
 
-Filing writes no code and opens no branch. While a batch issue is open and not started, a new finding is appended to its Scope and the issue is retitled in the same edit so the title covers every item. Once it is started or merged, the next finding starts a new batch. Triage a new batch issue as any other (Kind and Workstream, then an area label after the first 60 seconds), unless the user asks to leave it in Triage. Its last Scope item is "Human review of all the changes; the PR will not be merged until the user approves", and it is never merged without that approval.
+A list becomes a batch issue only when the user asks for one, and is emptied then. Filing writes no code and opens no branch. Triage a new batch issue as any other (Kind and Workstream, then an area label after the first 60 seconds), unless the user asks to leave it in Triage. Its last Scope item is "Human review of all the changes; the PR will not be merged until the user approves", and it is never merged without that approval.
 
 ### Starting an issue
 

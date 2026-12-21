@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+	act,
 	fireEvent,
 	render,
 	screen,
@@ -213,12 +214,13 @@ describe('<EditTrip />', () => {
 		expect(fetch).not.toHaveBeenCalled()
 	})
 
-	it('shows a spinner while loading', () => {
+	it('shows a spinner while loading', async () => {
 		vi.stubGlobal(
 			'fetch',
 			vi.fn(() => new Promise(() => {})),
 		)
 		renderPage()
+		await act(async () => {})
 		expect(screen.getByTestId(TRAVELLER_DETAIL.SPINNER)).toBeInTheDocument()
 		expect(screen.queryByTestId(MOCK_FORM_ID)).not.toBeInTheDocument()
 	})

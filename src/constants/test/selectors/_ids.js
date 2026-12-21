@@ -40,6 +40,7 @@ export const TEST_IDS = {
 	},
 	AUTHENTICATION: {
 		CONTAINER: 'authentication-main-container',
+		ERROR_DIALOG: 'authentication-error-dialog',
 	},
 	REGISTER: {
 		CONTAINER: 'register-main-container',

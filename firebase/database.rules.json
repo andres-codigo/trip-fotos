@@ -226,15 +226,6 @@
 				}
 			}
 		},
-		"messages": {
-			"$travellerId": {
-				".read": "auth != null && auth.uid === $travellerId",
-				".write": "auth != null && !newData.exists() && auth.uid === $travellerId",
-				"$messageId": {
-					".write": "auth != null && !newData.exists() && auth.uid === $travellerId"
-				}
-			}
-		},
 		"conversations": {
 			"$cid": {
 				".read": "auth != null && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid))",

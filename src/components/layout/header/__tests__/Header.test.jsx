@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router-dom'
@@ -48,17 +48,19 @@ describe('<Header />', () => {
 	})
 	describe('Behaviour tests', () => {
 		// Travellers is public, so the brand leads there signed in or not
-		it('routes to Travellers when signed out', () => {
+		it('routes to Travellers when signed out', async () => {
 			const falsyValues = [null, undefined, '']
 
-			falsyValues.forEach((falsyValue) => {
+			for (const falsyValue of falsyValues) {
 				const { unmount } = renderWithProviders(falsyValue)
+				// Signed out, the lazy MainNav renders nothing to find, so flush its chunk
+				await act(async () => {})
 				const link = screen.getByRole('link', {
 					name: GLOBAL.HOME_LINK_LABEL,
 				})
 				expect(link).toHaveAttribute('href', PATHS.TRAVELLERS)
 				unmount()
-			})
+			}
 		})
 
 		it('offers Log in to a logged-out visitor', () => {

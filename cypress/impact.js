@@ -95,7 +95,7 @@ export const CAPTURES = {
 		areas: ['appError'],
 	},
 	'auth-form-states': {
-		title: 'captures the log in, sign up and password reset forms in their error, sent and email typo hint states',
+		title: 'captures the log in, sign up and password reset forms in their error, sent and email typo hint states, and the error dialog after a refused login',
 		areas: ['authentication'],
 	},
 	'verify-inbox': {

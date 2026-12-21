@@ -108,12 +108,13 @@ describe('<TravellerDetail />', () => {
 	beforeEach(() => stubFetch())
 	afterEach(() => vi.unstubAllGlobals())
 
-	it('shows a spinner and a placeholder heading while loading', () => {
+	it('shows a spinner and a placeholder heading while loading', async () => {
 		vi.stubGlobal(
 			'fetch',
 			vi.fn(() => new Promise(() => {})),
 		)
 		renderPage()
+		await act(async () => {})
 		expect(screen.getByTestId(TRAVELLER_DETAIL.SPINNER)).toBeInTheDocument()
 		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
 			TRAVELLER_DETAIL_CONFIG.FALLBACK_TITLE,
