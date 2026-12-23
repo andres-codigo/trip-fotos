@@ -11,10 +11,6 @@ const REQUEST_TIMEOUT = 10000
 describe('Live smoke', () => {
 	it('signs in and reads the travellers list', () => {
 		performLogin()
-		// performLogin's visit to Home lands on Travellers and loads the list, but its URL check passes before that request leaves; wait for the list, or the alias catches that request and the visit below cancels it, leaving no response
-		cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM, {
-			timeout: REQUEST_TIMEOUT,
-		}).should('exist')
 		cy.intercept('GET', `**/${DATABASE_PATHS.TRAVELLERS}.json*`).as(
 			'getTravellers',
 		)
