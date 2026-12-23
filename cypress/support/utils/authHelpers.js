@@ -1,6 +1,13 @@
-import { API_DATABASE, SDK_METHOD_TYPE_URLS } from '../../../src/constants/api'
+import {
+	API_DATABASE,
+	DATABASE_PATHS,
+	SDK_METHOD_TYPE_URLS,
+} from '../../../src/constants/api'
 import { VERIFY_EMAIL_CONFIG } from '../../../src/constants/auth'
-import { AUTHENTICATION_FORM_SELECTORS } from '../../../src/constants/test/selectors/components'
+import {
+	AUTHENTICATION_FORM_SELECTORS,
+	TRAVELLERS_LIST_SELECTORS,
+} from '../../../src/constants/test/selectors/components'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
 import { TEST_USERS } from '../../../src/constants/config/users'
 
@@ -61,7 +68,6 @@ export const performLogin = (
 					true,
 				)
 			})
-			cy.url({ timeout: REQUEST_TIMEOUT }).should('include', PATHS.HOME)
 		},
 		{
 			// One UI login per user per run; cy.resetEmulators clears the saved sessions when the seed recreates the users
@@ -70,8 +76,30 @@ export const performLogin = (
 		},
 	)
 
+	// Home redirects to Travellers, and every URL includes '/', so check for the page it lands on
+	const landingPath =
+		expectedRedirectUrl === PATHS.HOME
+			? PATHS.TRAVELLERS
+			: expectedRedirectUrl
+
+	if (landingPath !== PATHS.TRAVELLERS) {
+		cy.visit(expectedRedirectUrl)
+		cy.url({ timeout: REQUEST_TIMEOUT }).should('include', landingPath)
+		return
+	}
+
+	// A list saved with the session paints before its request leaves, so the cards alone do not show it has loaded. Once only, so the spec's own visits are not caught here
+	cy.intercept({
+		method: API_DATABASE.GET,
+		url: `**/${DATABASE_PATHS.TRAVELLERS}.json*`,
+		times: 1,
+	}).as('landingTravellers')
 	cy.visit(expectedRedirectUrl)
-	cy.url({ timeout: REQUEST_TIMEOUT }).should('include', expectedRedirectUrl)
+	cy.url({ timeout: REQUEST_TIMEOUT }).should('include', landingPath)
+	cy.wait('@landingTravellers', { timeout: REQUEST_TIMEOUT })
+	cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM, {
+		timeout: REQUEST_TIMEOUT,
+	}).should('exist')
 }
 
 // The sign-up journey up to Check your inbox, for specs that start from a new, unverified account
